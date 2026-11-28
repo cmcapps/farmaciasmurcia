@@ -3,26 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farmacias de guardia – Región de Murcia</title>
+<meta name="theme-color" content="#0f6b78">
+<title>Farmacias de guardia · Región de Murcia</title>
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 22px; margin: 0; background: #f4f7fb; color: #111; }
-  header { background: #1a5f9e; color: #fff; padding: 18px; text-align: center; }
-  header h1 { margin: 0 0 6px; font-size: 30px; }
-  header p { margin: 0; font-size: 22px; text-transform: capitalize; }
-  main { max-width: 700px; margin: 0 auto; padding: 16px; }
-  .btn { display: block; width: 100%; box-sizing: border-box; padding: 20px; margin: 12px 0;
-         font-size: 24px; font-weight: bold; border: none; border-radius: 12px;
-         background: #1a5f9e; color: #fff; text-align: center; text-decoration: none; cursor: pointer; }
-  .btn.sec { background: #fff; color: #1a5f9e; border: 3px solid #1a5f9e; }
-  label { display: block; font-weight: bold; margin-top: 14px; }
-  select { width: 100%; padding: 16px; font-size: 22px; border: 2px solid #555; border-radius: 10px; margin-top: 6px; }
-  .card { background: #fff; border-radius: 14px; padding: 20px; margin: 18px 0; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-  .card h2 { margin: 0 0 10px; font-size: 27px; }
-  .card p { margin: 8px 0; }
-  .km { font-weight: bold; color: #1a5f9e; font-size: 24px; }
-  .aviso { background: #fff3cd; border-radius: 10px; padding: 16px; font-size: 22px; margin-top: 12px; }
+  :root {
+    --azul: #0f6b78;
+    --azul-oscuro: #0a4d57;
+    --fondo: #f3f7f7;
+    --texto: #1d2b2e;
+    --suave: #5b6f73;
+    --aviso: #fff6e0;
+    --aviso-borde: #f0c75e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 21px;
+    line-height: 1.4;
+    color: var(--texto);
+    background: var(--fondo);
+  }
+  header {
+    background: linear-gradient(135deg, var(--azul), var(--azul-oscuro));
+    color: #fff;
+    padding: 28px 20px 34px;
+    text-align: center;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 6px 18px rgba(10, 77, 87, .25);
+  }
+  header h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: .2px; }
+  header p { margin: 6px 0 0; opacity: .9; font-size: 19px; text-transform: capitalize; }
+
+  main { max-width: 640px; margin: -18px auto 0; padding: 0 18px 24px; }
+
+  .aviso {
+    background: var(--aviso);
+    border: 1px solid var(--aviso-borde);
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 19px;
+    margin: 0 0 18px;
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+    margin-bottom: 18px;
+  }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 18px; margin: 10px 0 0;
+    font: inherit; font-size: 22px; font-weight: 700;
+    color: #fff; background: var(--azul);
+    border: none; border-radius: 16px; cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(15, 107, 120, .25);
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.sec { background: #fff; color: var(--azul); border: 2px solid var(--azul); box-shadow: none; }
+  .btn.verde { background: #1f8a4c; box-shadow: 0 4px 10px rgba(31, 138, 76, .25); }
+
+  .pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pestanas .btn { margin-top: 0; font-size: 20px; padding: 16px 12px; }
+
+  label { display: block; font-weight: 700; color: var(--suave); margin: 14px 0 6px; font-size: 18px; }
+  select {
+    width: 100%; padding: 14px; font: inherit; font-size: 20px; color: var(--texto);
+    background: #fff; border: 2px solid #cfdcdf; border-radius: 14px; appearance: auto;
+  }
+  select:focus { outline: 3px solid #9fd6dd; border-color: var(--azul); }
+
+  h2.titulo { font-size: 22px; margin: 22px 4px 10px; color: var(--azul-oscuro); }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 14px 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .07);
+    border-left: 6px solid var(--azul);
+  }
+  .card.cerca { border-left-color: #1f8a4c; }
+  .card h3 { margin: 0 0 6px; font-size: 24px; color: var(--azul-oscuro); }
+  .card p { margin: 4px 0; color: var(--suave); }
+  .card .direccion { color: var(--texto); }
+  .chip {
+    display: inline-block; margin: 6px 0 4px; padding: 6px 12px;
+    background: #e3f2f4; color: var(--azul-oscuro); border-radius: 999px;
+    font-weight: 700; font-size: 18px;
+  }
+
+  footer { text-align: center; font-size: 16px; color: var(--suave); padding: 10px 20px 30px; }
   .oculto { display: none; }
-  footer { text-align: center; font-size: 18px; color: #444; padding: 20px; }
 </style>
 </head>
 <body>
@@ -37,16 +113,20 @@
     Antes de ir, llame por teléfono para confirmar que la farmacia está abierta.
   </div>
 
-  <button class="btn" id="btnCerca">📍 Ver la más cercana</button>
-  <button class="btn sec" id="btnMunicipio">🔎 Buscar por municipio</button>
+  <section class="panel">
+    <div class="pestanas">
+      <button class="btn" id="btnCerca">📍 Más cercana</button>
+      <button class="btn sec" id="btnMunicipio">🔎 Por municipio</button>
+    </div>
 
-  <div id="panelMunicipio" class="oculto">
-    <label for="municipio">Municipio</label>
-    <select id="municipio"></select>
+    <div id="panelMunicipio" class="oculto">
+      <label for="municipio">Municipio</label>
+      <select id="municipio"></select>
 
-    <label for="localidad">Localidad</label>
-    <select id="localidad"></select>
-  </div>
+      <label for="localidad">Localidad</label>
+      <select id="localidad"></select>
+    </div>
+  </section>
 
   <div id="resultados"></div>
 </main>
@@ -58,6 +138,7 @@
 
 <script>
   let farmacias = [];
+  const CLAVE = 'farmacias_municipio';
 
   // Los 45 municipios de la Región de Murcia (deben coincidir con el campo "municipio" del JSON)
   const MUNICIPIOS = [
@@ -84,6 +165,14 @@
 
   $('fecha').textContent = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+  // Guarda y recupera el último municipio usado en este dispositivo
+  function guardarMunicipio(m) {
+    try { localStorage.setItem(CLAVE, m); } catch (e) {}
+  }
+  function municipioGuardado() {
+    try { return localStorage.getItem(CLAVE); } catch (e) { return null; }
+  }
+
   // Distancia en km entre dos coordenadas (fórmula de Haversine)
   function distancia(lat1, lon1, lat2, lon2) {
     const R = 6371;
@@ -100,35 +189,37 @@
     return farmacias.filter(f => f.guardias.includes(hoyISO));
   }
 
-  function tarjeta(f, km) {
+  function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
-    const mapa = (f.lat != null && f.lng != null)
-      ? `<a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>`
-      : '';
+    // Usa las coordenadas si existen; si no, busca por dirección
+    const destino = (f.lat != null && f.lng != null)
+      ? `${f.lat},${f.lng}`
+      : encodeURIComponent(`${f.nombre} ${f.direccion}, ${f.localidad}, ${f.municipio}, Murcia`);
+    const mapa = `<a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>`;
     return `
-      <div class="card">
-        <h2>${f.nombre}</h2>
-        <p>${f.direccion}</p>
-        <p>${f.localidad} (${f.municipio})</p>
-        ${km != null ? `<p class="km">A ${km.toFixed(1)} km de usted</p>` : ''}
-        <a class="btn" href="tel:${telefono}">📞 Llamar: ${f.telefono}</a>
+      <article class="card ${esCercana ? 'cerca' : ''}">
+        ${km != null ? `<span class="chip">📍 ${km.toFixed(1)} km</span>` : ''}
+        <h3>${f.nombre}</h3>
+        <p class="direccion">${f.direccion}</p>
+        <p>${f.localidad} · ${f.municipio}</p>
+        <a class="btn verde" href="tel:${telefono}">📞 Llamar ${f.telefono}</a>
         ${mapa}
-      </div>`;
+      </article>`;
   }
 
-  function sinGuardia() {
-    $res.innerHTML = `<div class="aviso">No hay farmacias de guardia registradas para hoy.
-      Consulte el teléfono del Colegio de Farmacéuticos o el 112 en caso de urgencia.</div>`;
+  function avisoSinGuardia(texto) {
+    $res.innerHTML = `<div class="aviso">${texto}</div>`;
   }
 
-  // Opción por defecto: la más cercana
+  // Opción por defecto: la más cercana. Guarda el municipio de la más cercana.
   function mostrarCercanas() {
     const lista = deGuardia();
-    if (!lista.length) return sinGuardia();
-
+    if (!lista.length) {
+      return avisoSinGuardia('No hay farmacias de guardia registradas para hoy. Consulte el 112 en caso de urgencia.');
+    }
     if (!navigator.geolocation) return sinPosicion();
 
-    $res.innerHTML = '<p>Buscando su posición…</p>';
+    $res.innerHTML = '<p class="aviso">Buscando su posición…</p>';
 
     navigator.geolocation.getCurrentPosition(pos => {
       const { latitude, longitude } = pos.coords;
@@ -140,20 +231,33 @@
 
       if (!cercanas.length) return sinPosicion();
 
-      $res.innerHTML = '<h2>Farmacias de guardia más cercanas</h2>' +
-        cercanas.map(f => tarjeta(f, f.km)).join('');
+      // Recuerda el municipio más cercano para la próxima vez
+      guardarMunicipio(cercanas[0].municipio);
+      seleccionarMunicipio(cercanas[0].municipio);
+
+      $res.innerHTML = '<h2 class="titulo">Farmacias de guardia más cercanas</h2>' +
+        cercanas.map((f, i) => tarjeta(f, f.km, i === 0)).join('');
     }, sinPosicion, { timeout: 10000 });
   }
 
   function sinPosicion() {
-    $res.innerHTML = `<div class="aviso">No podemos saber dónde está usted.
-      Use el botón «Buscar por municipio».</div>`;
+    avisoSinGuardia('No podemos saber dónde está usted. Use «Por municipio».');
     $panel.classList.remove('oculto');
+    mostrarMunicipio();
   }
 
-  // Búsqueda por municipio y localidad
+  function seleccionarMunicipio(m) {
+    if (MUNICIPIOS.includes(m)) {
+      $mun.value = m;
+      rellenarLocalidades();
+    }
+  }
+
+  // Desplegables de municipio y localidad
   function rellenarMunicipios() {
     $mun.innerHTML = MUNICIPIOS.map(m => `<option>${m}</option>`).join('');
+    const guardado = municipioGuardado();
+    if (guardado && MUNICIPIOS.includes(guardado)) $mun.value = guardado;
     rellenarLocalidades();
   }
 
@@ -167,15 +271,15 @@
   }
 
   function mostrarMunicipio() {
+    const m = $mun.value;
+    guardarMunicipio(m);
     const lista = deGuardia().filter(f =>
-      f.municipio === $mun.value && ($loc.value === '' || f.localidad === $loc.value)
+      f.municipio === m && ($loc.value === '' || f.localidad === $loc.value)
     );
     if (!lista.length) {
-      $res.innerHTML = `<div class="aviso">No hay farmacias de guardia hoy en ${$mun.value}${$loc.value ? ' (' + $loc.value + ')' : ''}.
-        Pruebe con otra localidad o llame al 112 en caso de urgencia.</div>`;
-      return;
+      return avisoSinGuardia(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
-    $res.innerHTML = lista.map(f => tarjeta(f, null)).join('');
+    $res.innerHTML = lista.map(f => tarjeta(f, null, false)).join('');
   }
 
   $('btnCerca').addEventListener('click', () => {
@@ -201,8 +305,7 @@
       mostrarCercanas();
     })
     .catch(() => {
-      $res.innerHTML = `<div class="aviso">No se han podido cargar los datos.
-        Recargue la página en unos minutos.</div>`;
+      avisoSinGuardia('No se han podido cargar los datos. Recargue la página en unos minutos.');
     });
 </script>
 
