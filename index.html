@@ -508,8 +508,8 @@
     const bloque = (titulo2, items, id) => {
       if (!items.length) return '';
       const cab = `<h3 class="bloque-titulo">${titulo2}</h3>`;
-      if (items.length <= LIMITE) return cab + items.map(f => tarjeta(f, null, false)).join('');
-      return cab + items.slice(0, LIMITE).map(f => tarjeta(f, null, false)).join('') +
+      if (items.length <= LIMITE) return cab + items.map(f => tarjeta(f, f.km ?? null, false)).join('');
+      return cab + items.slice(0, LIMITE).map(f => tarjeta(f, f.km ?? null, false)).join('') +
         `<button class="btn sec" id="${id}">Ver las ${items.length} farmacias</button>`;
     };
     $res.innerHTML = (titulo || '') +
@@ -517,7 +517,7 @@
       bloque('De 9 a 22 h', resto, 'verTodasDia');
     const expandir = (id, items) => {
       const b = $(id);
-      if (b) b.onclick = () => { b.outerHTML = items.map(f => tarjeta(f, null, false)).join(''); };
+      if (b) b.onclick = () => { b.outerHTML = items.map(f => tarjeta(f, f.km ?? null, false)).join(''); };
     };
     expandir('verTodas24', h24);
     expandir('verTodasDia', resto);
@@ -542,7 +542,7 @@
     if (!lista.length) {
       return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
-    pintarLista(lista, cabeceraMunicipio(m, $loc.value));
+    obtenerPosicion(pos => pintarLista(ordenarPorCercania(lista, pos), cabeceraMunicipio(m, $loc.value)));
   }
 
   // Cabecera por municipio: motivo generado según la comarca (sin fotos de pago)
@@ -634,6 +634,31 @@
   });
 
   // Pestaña Favoritos: las farmacias de guardia de hoy de cada municipio guardado
+  // Posición del usuario (se pide una vez) y ordenación de farmacias por cercanía
+  let posUsuario = null;
+  function obtenerPosicion(cb) {
+    if (posUsuario || !navigator.geolocation) return cb(posUsuario);
+    navigator.geolocation.getCurrentPosition(
+      p => { posUsuario = { lat: p.coords.latitude, lng: p.coords.longitude }; cb(posUsuario); },
+      () => cb(null),
+      { timeout: 8000, maximumAge: 600000 }
+    );
+  }
+  function ordenarPorCercania(lista, pos) {
+    if (!pos) return lista;
+    return lista.map(f => {
+      const c = CENTRO[f.municipio];
+      const lat = f.lat ?? (c ? c[0] : null);
+      const lng = f.lng ?? (c ? c[1] : null);
+      return { ...f, km: lat == null ? null : distancia(pos.lat, pos.lng, lat, lng) };
+    }).sort((a, b) => {
+      if (a.km == null && b.km == null) return 0;
+      if (a.km == null) return 1;
+      if (b.km == null) return -1;
+      return a.km - b.km;
+    });
+  }
+
   function mostrarFavoritos() {
     marcarPestana('favs');
     $panel.classList.add('oculto');
@@ -641,15 +666,17 @@
     if (!lista.length) {
       return aviso('Aún no tiene municipios favoritos. Elija uno en «Por municipio» y pulse «Añadir a favoritos».');
     }
-    $res.innerHTML = lista.map(m => {
-      const items = deGuardia().filter(f => f.municipio === m);
-      const cab = `<h2 class="titulo">${m}</h2>`;
-      if (!items.length) {
-        return cab + `<p class="aviso"><span>No hay farmacias de guardia hoy en ${m}. Llame al 112 en caso de urgencia.</span></p>`;
-      }
-      const resto = items.length > 5 ? `<p class="aviso"><span>Hay ${items.length - 5} farmacias más en ${m}: use «Por municipio».</span></p>` : '';
-      return cab + items.slice(0, 5).map(f => tarjeta(f, null, false)).join('') + resto;
-    }).join('');
+    obtenerPosicion(pos => {
+      $res.innerHTML = lista.map(m => {
+        const items = ordenarPorCercania(deGuardia().filter(f => f.municipio === m), pos);
+        const cab = `<h2 class="titulo">${m}</h2>`;
+        if (!items.length) {
+          return cab + `<p class="aviso"><span>No hay farmacias de guardia hoy en ${m}. Llame al 112 en caso de urgencia.</span></p>`;
+        }
+        const resto = items.length > 5 ? `<p class="aviso"><span>Hay ${items.length - 5} farmacias más en ${m}: use «Por municipio».</span></p>` : '';
+        return cab + items.slice(0, 5).map(f => tarjeta(f, f.km ?? null, false)).join('') + resto;
+      }).join('');
+    });
   }
   $btnFavs.addEventListener('click', mostrarFavoritos);
 
