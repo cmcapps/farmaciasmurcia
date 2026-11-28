@@ -542,17 +542,15 @@
     }, sinPosicion, { timeout: 10000 });
   }
 
+  // Sin ubicación se queda en «Más cercana» y avisa; no cambia de pestaña sola
   function sinPosicion() {
-    aviso('No podemos saber dónde está usted. Use «Por municipio».');
-    $panel.classList.remove('oculto');
-    marcarPestana('municipio');
-    mostrarMunicipio();
+    aviso('No podemos saber dónde está usted. Revise que el navegador tenga permiso de ubicación, o elija su municipio en «Por municipio».');
   }
 
   function seleccionarMunicipio(m) {
     if (MUNICIPIOS.includes(m)) {
       $mun.value = m;
-      rellenarLocalidades();
+      rellenarLocalidades(true);
     }
   }
 
@@ -564,13 +562,13 @@
     rellenarLocalidades();
   }
 
-  function rellenarLocalidades() {
+  function rellenarLocalidades(sinCambiarVista) {
     const localidades = [...new Set(
       farmacias.filter(f => f.municipio === $mun.value).map(f => f.localidad)
     )].sort();
     $loc.innerHTML = '<option value="">Todas las localidades</option>' +
       localidades.map(l => `<option>${l}</option>`).join('');
-    mostrarMunicipio();
+    if (!sinCambiarVista) mostrarMunicipio();
   }
 
   // Separa las farmacias de 24 horas del resto (9-22 h u otro horario)
@@ -756,7 +754,7 @@
   }
   $btnFavs.addEventListener('click', mostrarFavoritos);
 
-  $mun.addEventListener('change', rellenarLocalidades);
+  $mun.addEventListener('change', () => rellenarLocalidades());
   $loc.addEventListener('change', mostrarMunicipio);
 
   // Arranque: carga los datos y muestra el favorito o la más cercana
