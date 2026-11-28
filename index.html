@@ -427,7 +427,7 @@
         <p>${f.localidad} · ${f.municipio}</p>
         <a class="btn verde" href="tel:${telefono}">${ICONO.telefono} Llamar ${f.telefono}</a>
         <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">${ICONO.mapa} Cómo llegar</a>
-        ${foto ? `<a class="btn sec" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer">Ver foto de fachada</a>
+        ${foto ? `<a class="btn sec" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer" style="display:block;width:fit-content">Ver foto de fachada<img src="https://torrepachecodespierta.es/farmacias/${foto}.webp" alt="" width="180" height="110" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true" style="margin-top:8px;max-width:100%;height:110px;object-fit:cover;border-radius:8px"></a>
         <p><small>Fuente: <a href="https://torrepachecodespierta.es/servicios/farmacias-de-guardia/" target="_blank" rel="noopener noreferrer">Torre-Pacheco Despierta</a></small></p>` : ''}
       </article>`;
   }
