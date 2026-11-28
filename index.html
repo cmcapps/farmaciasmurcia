@@ -170,6 +170,15 @@
   .chip svg { width: 16px; height: 16px; }
   .card .btn { margin-top: 14px; }
 
+  /* Imagen de fondo de la cabecera según el municipio */
+  header.con-foto {
+    background-image: linear-gradient(160deg, rgba(11,79,90,.72), rgba(11,79,90,.9)), var(--foto);
+    background-size: cover;
+    background-position: center;
+    transition: background-image .6s ease;
+  }
+  .credito { display: block; margin-top: 6px; font-size: 14px; opacity: .8; }
+
   footer {
     text-align: center; font-size: 16px; color: var(--tinta-suave);
     padding: 12px 22px 36px; line-height: 1.6;
@@ -180,7 +189,7 @@
 </head>
 <body>
 
-<header>
+<header id="cabecera">
   <div class="marca" aria-hidden="true">
     <svg viewBox="0 0 512 512">
       <rect width="512" height="512" rx="110" fill="rgba(255,255,255,.16)"/>
@@ -227,6 +236,7 @@
 <footer>
   Fuente: <strong>Plan de Urgencias de Oficinas de Farmacia 2026</strong> (BORM).<br>
   Datos actualizados: <span id="actualizado">—</span>
+  <span class="credito" id="credito"></span>
 </footer>
 
 <script>
@@ -395,6 +405,7 @@
     marcarPestana('municipio');
     const m = $mun.value;
     guardarMunicipio(m);
+    aplicarFondo(m);
     actualizarBotonFav();
     const lista = deGuardia().filter(f =>
       f.municipio === m && ($loc.value === '' || f.localidad === $loc.value)
@@ -403,6 +414,27 @@
       return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
     $res.innerHTML = lista.map(f => tarjeta(f, null, false)).join('');
+  }
+
+  // Fotos de cabecera por municipio (solo las que tienen licencia verificada)
+  const FONDOS = {
+    'Murcia': {
+      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Santa_Mar%C3%ADa,_Murcia,_Espa%C3%B1a,_2022-07-12,_DD_33-35_HDR.jpg?width=1200',
+      credito: 'Foto: Diego Delso (CC BY-SA 4.0), Wikimedia Commons'
+    }
+  };
+
+  function aplicarFondo(m) {
+    const cabecera = $('cabecera');
+    const f = FONDOS[m];
+    if (f) {
+      cabecera.style.setProperty('--foto', `url("${f.url}")`);
+      cabecera.classList.add('con-foto');
+      $('credito').textContent = f.credito;
+    } else {
+      cabecera.classList.remove('con-foto');
+      $('credito').textContent = '';
+    }
   }
 
   $btnCerca.addEventListener('click', () => {
