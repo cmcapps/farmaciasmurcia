@@ -450,6 +450,29 @@
     mostrarMunicipio();
   }
 
+  // Separa las farmacias de 24 horas del resto (9-22 h u otro horario)
+  function pintarLista(lista, titulo) {
+    const h24 = lista.filter(f => f.horario === '24 h');
+    const resto = lista.filter(f => f.horario !== '24 h');
+    const LIMITE = 5;
+    const bloque = (titulo2, items, id) => {
+      if (!items.length) return '';
+      const cab = `<h2 class="titulo">${titulo2}</h2>`;
+      if (items.length <= LIMITE) return cab + items.map(f => tarjeta(f, null, false)).join('');
+      return cab + items.slice(0, LIMITE).map(f => tarjeta(f, null, false)).join('') +
+        `<button class="btn sec" id="${id}">Ver las ${items.length} farmacias</button>`;
+    };
+    $res.innerHTML = (titulo ? `<h2 class="titulo">${titulo}</h2>` : '') +
+      bloque('Abiertas 24 horas', h24, 'verTodas24') +
+      bloque('De 9 a 22 h', resto, 'verTodasDia');
+    const expandir = (id, items) => {
+      const b = $(id);
+      if (b) b.onclick = () => { b.outerHTML = items.map(f => tarjeta(f, null, false)).join(''); };
+    };
+    expandir('verTodas24', h24);
+    expandir('verTodasDia', resto);
+  }
+
   function mostrarMunicipio() {
     marcarPestana('municipio');
     const m = $mun.value;
@@ -462,7 +485,7 @@
     if (!lista.length) {
       return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
-    $res.innerHTML = lista.map(f => tarjeta(f, null, false)).join('');
+    pintarLista(lista);
   }
 
   // Fotos de cabecera por municipio (solo las que tienen licencia verificada)
