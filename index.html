@@ -225,11 +225,6 @@
 </header>
 
 <main>
-  <div class="aviso">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#8a6a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-    <span>Antes de ir, llame por teléfono para confirmar que la farmacia está abierta.</span>
-  </div>
-
   <section class="panel">
     <div class="pestanas">
       <button class="btn" id="btnCerca">
@@ -346,6 +341,7 @@
       <article class="card ${esCercana ? 'cerca' : ''}">
         <div>
           ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
+          ${f.horario ? `<span class="chip">${f.horario === '24 h' ? '🕐 Abierta 24 horas' : '🕘 De 9 a 22 h'}</span>` : ''}
         </div>
         <h3>${f.nombre}</h3>
         <p class="direccion">${f.direccion}</p>
