@@ -363,16 +363,33 @@
   }
 
   // Opción por defecto: la más cercana
+  // Centro aproximado de cada municipio (lat, lng), para ordenar por distancia
+  const CENTRO = {
+    'Abanilla': [38.1667,-1.2833], 'Abarán': [38.2167,-1.3500], 'Águilas': [37.4000,-1.5833],
+    'Albudeite': [38.0333,-1.3500], 'Alcantarilla': [37.9667,-1.2167], 'Alcázares (Los)': [37.7600,-0.8400],
+    'Aledo': [37.6667,-1.1500], 'Alguazas': [37.9833,-1.1833], 'Alhama de Murcia': [37.8500,-1.4000],
+    'Archena': [38.1167,-1.3000], 'Beniel': [37.9500,-1.1333], 'Blanca': [38.0833,-1.2000],
+    'Bullas': [38.0333,-1.6500], 'Calasparra': [38.2350,-1.7050], 'Campos del Río': [38.0767,-1.4117],
+    'Caravaca de la Cruz': [38.1000,-1.8600], 'Cartagena': [37.6000,-0.9900], 'Cehegín': [38.0833,-1.8333],
+    'Ceutí': [38.0760,-1.1880], 'Cieza': [38.2400,-1.4200], 'Fortuna': [38.1833,-1.1167],
+    'Fuente Álamo de Murcia': [37.7000,-1.1000], 'Jumilla': [38.4783,-1.3233], 'Librilla': [37.8600,-1.2000],
+    'Lorca': [37.6711,-1.7017], 'Lorquí': [38.0100,-1.1700], 'Mazarrón': [37.5900,-1.3100],
+    'Molina de Segura': [38.0550,-1.2100], 'Moratalla': [38.2100,-2.0700], 'Mula': [38.0333,-1.4833],
+    'Murcia': [37.9922,-1.1307], 'Ojós': [38.1980,-1.4050], 'Pliego': [37.9100,-1.4700],
+    'Puerto Lumbreras': [37.7900,-1.8100], 'Ricote': [38.0300,-1.3500], 'San Javier': [37.8050,-0.8050],
+    'San Pedro del Pinatar': [37.8380,-0.7950], 'Santomera': [37.9800,-1.0700], 'Torre-Pacheco': [37.7400,-0.9550],
+    'Torres de Cotillas (Las)': [38.0000,-1.2600], 'Totana': [37.7600,-1.5000], 'Ulea': [38.0600,-1.2800],
+    'Unión (La)': [37.6300,-0.9650], 'Villanueva del Río Segura': [38.0400,-1.3300], 'Yecla': [38.6100,-1.1100]
+  };
+
   function mostrarCercanas() {
     marcarPestana('cerca');
-    const lista = deGuardia();
+    // Cada farmacia usa sus coordenadas o, si no las tiene, las de su municipio
+    const lista = deGuardia().map(f => {
+      const c = CENTRO[f.municipio];
+      return { ...f, lat: f.lat ?? (c ? c[0] : null), lng: f.lng ?? (c ? c[1] : null) };
+    });
     if (!lista.length) return aviso('No hay farmacias de guardia registradas para hoy. Consulte el 112 en caso de urgencia.');
-    // Sin coordenadas no se puede calcular la distancia: se muestran todas las de hoy
-    if (!lista.some(f => f.lat != null)) {
-      $res.innerHTML = '<h2 class="titulo">Farmacias de guardia hoy</h2>' +
-        lista.map(f => tarjeta(f, null, false)).join('');
-      return;
-    }
     if (!navigator.geolocation) return sinPosicion();
 
     $res.innerHTML = '<p class="aviso"><span>Buscando su posición…</span></p>';
