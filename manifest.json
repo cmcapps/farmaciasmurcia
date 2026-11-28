@@ -1,0 +1,14 @@
+{
+  "name": "Farmacias de guardia · Murcia",
+  "short_name": "Farmacias",
+  "description": "Farmacias de guardia de la Región de Murcia",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7f7",
+  "theme_color": "#0f6b78",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
