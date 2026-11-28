@@ -64,6 +64,7 @@
     box-shadow: 0 4px 10px rgba(15, 107, 120, .25);
   }
   .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .75; cursor: default; transform: none; }
   .btn.sec { background: #fff; color: var(--azul); border: 2px solid var(--azul); box-shadow: none; }
   .btn.verde { background: #1f8a4c; box-shadow: 0 4px 10px rgba(31, 138, 76, .25); }
 
@@ -125,6 +126,8 @@
 
       <label for="localidad">Localidad</label>
       <select id="localidad"></select>
+
+      <button class="btn verde" id="btnFavorito">☆ Guardar como favorito</button>
     </div>
   </section>
 
@@ -139,6 +142,7 @@
 <script>
   let farmacias = [];
   const CLAVE = 'farmacias_municipio';
+  const CLAVE_FAV = 'farmacias_favorito';
 
   // Los 45 municipios de la Región de Murcia (deben coincidir con el campo "municipio" del JSON)
   const MUNICIPIOS = [
@@ -171,6 +175,23 @@
   }
   function municipioGuardado() {
     try { return localStorage.getItem(CLAVE); } catch (e) { return null; }
+  }
+
+  // Municipio favorito, guardado en el dispositivo
+  function municipioFavorito() {
+    try { return localStorage.getItem(CLAVE_FAV); } catch (e) { return null; }
+  }
+  function actualizarBotonFav() {
+    const fav = municipioFavorito();
+    const m = $mun.value;
+    const b = $('btnFavorito');
+    if (fav === m) {
+      b.textContent = '⭐ Este es su municipio favorito';
+      b.disabled = true;
+    } else {
+      b.textContent = '☆ Guardar ' + m + ' como favorito';
+      b.disabled = false;
+    }
   }
 
   // Distancia en km entre dos coordenadas (fórmula de Haversine)
@@ -231,9 +252,8 @@
 
       if (!cercanas.length) return sinPosicion();
 
-      // Recuerda el municipio más cercano para la próxima vez
-      guardarMunicipio(cercanas[0].municipio);
-      seleccionarMunicipio(cercanas[0].municipio);
+      // Si aún no hay favorito, sitúa el desplegable en el municipio más cercano
+      if (!municipioFavorito()) seleccionarMunicipio(cercanas[0].municipio);
 
       $res.innerHTML = '<h2 class="titulo">Farmacias de guardia más cercanas</h2>' +
         cercanas.map((f, i) => tarjeta(f, f.km, i === 0)).join('');
@@ -256,7 +276,7 @@
   // Desplegables de municipio y localidad
   function rellenarMunicipios() {
     $mun.innerHTML = MUNICIPIOS.map(m => `<option>${m}</option>`).join('');
-    const guardado = municipioGuardado();
+    const guardado = municipioFavorito() || municipioGuardado();
     if (guardado && MUNICIPIOS.includes(guardado)) $mun.value = guardado;
     rellenarLocalidades();
   }
@@ -273,6 +293,7 @@
   function mostrarMunicipio() {
     const m = $mun.value;
     guardarMunicipio(m);
+    actualizarBotonFav();
     const lista = deGuardia().filter(f =>
       f.municipio === m && ($loc.value === '' || f.localidad === $loc.value)
     );
@@ -292,6 +313,11 @@
     mostrarMunicipio();
   });
 
+  $('btnFavorito').addEventListener('click', () => {
+    try { localStorage.setItem(CLAVE_FAV, $mun.value); } catch (e) {}
+    actualizarBotonFav();
+  });
+
   $mun.addEventListener('change', rellenarLocalidades);
   $loc.addEventListener('change', mostrarMunicipio);
 
@@ -302,7 +328,13 @@
       farmacias = datos.farmacias;
       $('actualizado').textContent = datos.actualizado;
       rellenarMunicipios();
-      mostrarCercanas();
+      if (municipioFavorito()) {
+        // Con favorito guardado, se muestra siempre su municipio
+        $panel.classList.remove('oculto');
+        mostrarMunicipio();
+      } else {
+        mostrarCercanas();
+      }
     })
     .catch(() => {
       avisoSinGuardia('No se han podido cargar los datos. Recargue la página en unos minutos.');
