@@ -59,6 +59,17 @@
 <script>
   let farmacias = [];
 
+  // Los 45 municipios de la Región de Murcia (deben coincidir con el campo "municipio" del JSON)
+  const MUNICIPIOS = [
+    'Abanilla', 'Abarán', 'Águilas', 'Albudeite', 'Alcantarilla', 'Alcázares (Los)', 'Aledo',
+    'Alguazas', 'Alhama de Murcia', 'Archena', 'Beniel', 'Blanca', 'Bullas', 'Calasparra',
+    'Campos del Río', 'Caravaca de la Cruz', 'Cartagena', 'Cehegín', 'Ceutí', 'Cieza',
+    'Fortuna', 'Fuente Álamo de Murcia', 'Jumilla', 'Librilla', 'Lorca', 'Lorquí', 'Mazarrón',
+    'Molina de Segura', 'Moratalla', 'Mula', 'Murcia', 'Ojós', 'Pliego', 'Puerto Lumbreras',
+    'Ricote', 'San Javier', 'San Pedro del Pinatar', 'Santomera', 'Torre-Pacheco',
+    'Torres de Cotillas (Las)', 'Totana', 'Ulea', 'Unión (La)', 'Villanueva del Río Segura', 'Yecla'
+  ];
+
   const $ = id => document.getElementById(id);
   const $res = $('resultados');
   const $panel = $('panelMunicipio');
@@ -142,8 +153,7 @@
 
   // Búsqueda por municipio y localidad
   function rellenarMunicipios() {
-    const municipios = [...new Set(farmacias.map(f => f.municipio))].sort();
-    $mun.innerHTML = municipios.map(m => `<option>${m}</option>`).join('');
+    $mun.innerHTML = MUNICIPIOS.map(m => `<option>${m}</option>`).join('');
     rellenarLocalidades();
   }
 
@@ -161,7 +171,7 @@
       f.municipio === $mun.value && ($loc.value === '' || f.localidad === $loc.value)
     );
     if (!lista.length) {
-      $res.innerHTML = `<div class="aviso">No hay farmacias de guardia hoy en esta zona.
+      $res.innerHTML = `<div class="aviso">No hay farmacias de guardia hoy en ${$mun.value}${$loc.value ? ' (' + $loc.value + ')' : ''}.
         Pruebe con otra localidad o llame al 112 en caso de urgencia.</div>`;
       return;
     }
