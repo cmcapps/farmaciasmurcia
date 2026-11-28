@@ -388,8 +388,20 @@
     return farmacias.filter(f => f.guardias.includes(hoyISO));
   }
 
+  const fachadasTorrePacheco = {
+    "968577070": "merono-garcia-ebb0b620",
+    "968577106": "ramos-cerezo-d951e5ac",
+    "968577475": "claver-munoz-lopez-illan-4f856eec",
+    "968577768": "ramon-merono-7016a12e",
+    "968578045": "martinez-garcia-4316b01d",
+    "968578851": "llamas-blaya-fba1d6dd",
+    "968580386": "sanchez-hernandez-904e85e1",
+    "968585872": "marin-saura-d3bde308"
+  };
+
   function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
+    const foto = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
     const destino = (f.lat != null && f.lng != null)
       ? `${f.lat},${f.lng}`
       : encodeURIComponent(`${f.nombre} ${f.direccion}, ${f.localidad}, ${f.municipio}, Murcia`);
@@ -404,6 +416,8 @@
         <p>${f.localidad} · ${f.municipio}</p>
         <a class="btn verde" href="tel:${telefono}">${ICONO.telefono} Llamar ${f.telefono}</a>
         <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">${ICONO.mapa} Cómo llegar</a>
+        ${foto ? `<a class="btn sec" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer">Ver foto de fachada</a>
+        <p><small>Fuente: <a href="https://torrepachecodespierta.es/servicios/farmacias-de-guardia/" target="_blank" rel="noopener noreferrer">Torre-Pacheco Despierta</a></small></p>` : ''}
       </article>`;
   }
 
