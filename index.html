@@ -523,9 +523,27 @@
     altiplano: '<path d="M0 140 L120 60 L220 120 L330 40 L460 130 L560 70 L700 140 L800 50 L900 120 L1000 80 L1000 160 L0 160Z" fill="#f1c85a" opacity=".22"/><path d="M0 160 L140 100 L260 150 L400 90 L540 150 L700 105 L860 150 L1000 115 L1000 160Z" fill="#7d1420" opacity=".35"/>',
     valle: '<path d="M0 150 Q 150 80 300 130 T 600 110 T 1000 90 L1000 160 L0 160Z" fill="#f1c85a" opacity=".22"/><path d="M0 160 Q 200 120 400 150 T 800 130 T 1000 140 L1000 160Z" fill="#7d1420" opacity=".3"/>'
   };
+  // Cada municipio tiene su propio dibujo: semilla = nombre, motivos según la comarca
+  const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
   const FONDO_BASE = m => {
     const zona = Object.keys(COMARCAS).find(z => COMARCAS[z].includes(m)) || 'huerta';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 160" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c42a38"/><stop offset="1" stop-color="#5e0f19"/></linearGradient></defs><rect width="1000" height="160" fill="url(#g)"/>${MOTIVOS[zona]}</svg>`;
+    const h = semilla(m);
+    const rnd = k => ((h >>> (k * 3)) % 1000) / 1000;
+    const hueA = ['#c42a38','#a3202e','#8a1a2b','#b5323a'][h % 4];
+    const hueB = ['#5e0f19','#4a0c14','#6e1220','#3d0a12'][(h >> 4) % 4];
+    const ang = Math.round(100 + rnd(1) * 160);
+    const dorados = Array.from({length: 9}, (_, i) => {
+      const x = Math.round(rnd(i + 2) * 1000), y = Math.round(rnd((i + 5) % 9 + 1) * 160);
+      const r = 6 + Math.round(rnd(i + 3) * 26);
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="#f1c85a" opacity="${(0.25 + rnd(i + 4) * 0.35).toFixed(2)}"/>`;
+    }).join('');
+    const motivo = {
+      huerta: `<g fill="none" stroke="#f1c85a" stroke-width="5" opacity=".45">${[0,1,2,3,4,5,6].map(i=>`<path d="M${i*150+rnd(i)*60} 0 Q ${i*150+rnd(i+1)*60+40} 80 ${i*150} 160"/>`).join('')}</g>`,
+      costa: `<g fill="none" stroke="#f1c85a" stroke-width="5" opacity=".5">${[0,1,2,3].map(i=>`<path d="M0 ${40+i*30+rnd(i)*20} Q 80 ${20+i*30} 160 ${40+i*30} T 320 ${40+i*30} T 480 ${40+i*30} T 640 ${40+i*30} T 800 ${40+i*30} T 1000 ${40+i*30}"/>`).join('')}</g>`,
+      altiplano: `<path d="M0 160 L${120+rnd(1)*100} ${50+rnd(2)*40} L${280+rnd(3)*80} 130 L${420+rnd(4)*60} ${40+rnd(5)*40} L${600} 140 L${760+rnd(6)*60} ${60+rnd(7)*30} L1000 130 L1000 160Z" fill="#f1c85a" opacity=".35"/>`,
+      valle: `<path d="M0 150 Q ${150+rnd(1)*100} ${60+rnd(2)*40} 300 130 T 600 ${100+rnd(3)*30} T 1000 90 L1000 160 L0 160Z" fill="#f1c85a" opacity=".35"/><circle cx="${Math.round(rnd(4)*1000)}" cy="30" r="22" fill="#f1c85a" opacity=".55"/>`
+    }[zona];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 160" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="${(Math.cos(ang*Math.PI/180)).toFixed(2)}" y2="${(Math.sin(ang*Math.PI/180)).toFixed(2)}"><stop offset="0" stop-color="${hueA}"/><stop offset="1" stop-color="${hueB}"/></linearGradient></defs><rect width="1000" height="160" fill="url(#g)"/>${motivo}${dorados}</svg>`;
   };
 
   function aplicarCabecera(m) {
