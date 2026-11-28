@@ -1,0 +1,25 @@
+{
+  "actualizado": "2026-11-28",
+  "farmacias": [
+    {
+      "nombre": "EJEMPLO - Farmacia Uno",
+      "municipio": "Murcia",
+      "localidad": "Murcia",
+      "direccion": "Calle Ejemplo, 1",
+      "telefono": "968 000 001",
+      "lat": 37.9922,
+      "lng": -1.1307,
+      "guardias": ["2026-11-28", "2026-11-29"]
+    },
+    {
+      "nombre": "EJEMPLO - Farmacia Dos",
+      "municipio": "Alcantarilla",
+      "localidad": "Alcantarilla",
+      "direccion": "Calle Ejemplo, 2",
+      "telefono": "968 000 002",
+      "lat": 37.9650,
+      "lng": -1.2180,
+      "guardias": ["2026-11-28"]
+    }
+  ]
+}
