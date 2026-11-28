@@ -444,6 +444,12 @@
     return Math.round((lista.indexOf(m) * 137.508) % 360);
   }
 
+  function textoHorario(h) {
+    if (h === '24 h') return '🕐 Abierta 24 horas';
+    if (h === '9-22 h') return '🕘 De 9 a 22 h';
+    return '🕘 ' + h;
+  }
+
   function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
     const foto = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
@@ -456,11 +462,11 @@
           <div class="ficha-datos">
             <div>
               ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
-              ${f.horario ? `<span class="chip">${f.horario === '24 h' ? '🕐 Abierta 24 horas' : '🕘 De 9 a 22 h'}</span>` : ''}
+              ${f.horario ? `<span class="chip">${textoHorario(f.horario)}</span>` : ''}
             </div>
             <h3>${f.nombre}</h3>
             <p class="direccion">${f.direccion}</p>
-            <p>${f.localidad} · ${f.municipio}</p>
+            <p>${f.localidad}${f.municipio !== municipioVista ? ' · ' + f.municipio : ''}</p>
           </div>
           ${foto ? `<a class="fachada-lateral" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar foto de la fachada">
             <img src="https://torrepachecodespierta.es/farmacias/${foto}.webp" alt="Fachada de la farmacia" width="144" height="108" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true">
@@ -477,7 +483,10 @@
       <span>${texto}</span></div>`;
   }
 
+  // Municipio que muestra la vista actual (null si la lista mezcla municipios)
+  let municipioVista = null;
   function marcarPestana(boton) {
+    municipioVista = boton === 'municipio' ? $mun.value : null;
     $btnCerca.classList.toggle('activo', boton === 'cerca');
     $btnMun.classList.toggle('activo', boton === 'municipio');
     $btnFavs.classList.toggle('activo', boton === 'favs');
@@ -578,7 +587,7 @@
     };
     $res.innerHTML = (titulo || '') +
       bloque('Abiertas 24 horas', h24, 'verTodas24') +
-      bloque('De 9 a 22 h', resto, 'verTodasDia');
+      bloque('Otras farmacias de guardia', resto, 'verTodasDia');
     const expandir = (id, items) => {
       const b = $(id);
       if (b) b.onclick = () => { b.outerHTML = items.map(f => tarjeta(f, f.km ?? null, false)).join(''); };
