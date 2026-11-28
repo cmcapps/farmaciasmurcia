@@ -196,7 +196,8 @@
     content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
     background: var(--verde);
   }
-  .card.cerca::before { background: var(--exito); }
+  .card::before { background: hsl(var(--m, 190), 72%, 42%); }
+  .card { border-color: hsl(var(--m, 190), 35%, 84%); }
   .ficha-cabecera {
     display: flex;
     align-items: flex-start;
@@ -215,14 +216,14 @@
     box-shadow: 0 2px 10px #102d2424;
   }
   .fachada-lateral img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  @media (max-width: 380px) {
-    .fachada-lateral { flex-basis: 96px; width: 96px; }
-    .card h3 { font-size: 22px; }
+  @media (max-width: 520px) {
+    .ficha-cabecera { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+    .fachada-lateral { flex: none; width: 100%; aspect-ratio: 16 / 9; }
   }
   .fachada-lateral:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .card h3 {
     margin: 8px 0 8px; font-family: Georgia, "Iowan Old Style", serif;
-    font-weight: 500; font-size: 26px; color: var(--verde-profundo); line-height: 1.2;
+    font-weight: 500; font-size: 26px; color: hsl(var(--m, 190), 50%, 26%); line-height: 1.2;
   }
   .card p { margin: 6px 0; color: var(--tinta-suave); }
   .card .direccion { color: var(--tinta); }
@@ -433,6 +434,12 @@
     "968585872": "marin-saura-d3bde308"
   };
 
+  // Un tono fijo por municipio (ángulo áureo entre municipios ordenados alfabéticamente)
+  function tonoMunicipio(m) {
+    const lista = [...new Set(farmacias.map(f => f.municipio))].sort((a, b) => a.localeCompare(b, 'es'));
+    return Math.round((lista.indexOf(m) * 137.508) % 360);
+  }
+
   function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
     const foto = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
@@ -440,7 +447,7 @@
       ? `${f.lat},${f.lng}`
       : encodeURIComponent(`${f.nombre} ${f.direccion}, ${f.localidad}, ${f.municipio}, Murcia`);
     return `
-      <article class="card ${esCercana ? 'cerca' : ''}">
+      <article class="card ${esCercana ? 'cerca' : ''}" style="--m:${tonoMunicipio(f.municipio)}">
         <div class="ficha-cabecera">
           <div class="ficha-datos">
             <div>
