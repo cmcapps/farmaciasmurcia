@@ -130,7 +130,7 @@
     box-shadow: var(--sombra);
     margin-bottom: 22px;
   }
-  .pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -157,7 +157,11 @@
     border: 1.5px solid #cfdedb; border-radius: 16px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
   }
-  .pestanas .btn { font-size: 15px; padding: 10px 6px; gap: 6px; }
+  .pestanas .btn { font-size: 15px; padding: 10px 6px; gap: 6px; min-width: 0; }
+  @media (max-width: 420px) {
+    .pestanas .btn { font-size: 13px; padding: 10px 4px; gap: 0; }
+    .pestanas .btn svg { display: none; }
+  }
   .pestanas .btn svg { width: 18px; height: 18px; flex-basis: 18px; color: #8a1a2b; }
   .pestanas .btn:hover { background: #fbf6f5; box-shadow: 0 4px 10px rgba(0, 0, 0, .1); }
   .pestanas .btn.activo {

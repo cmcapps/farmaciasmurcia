@@ -2014,7 +2014,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Toledo Romero, Cesar",
@@ -3099,7 +3099,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Sanchez Sanchez,Pedro",
@@ -4554,7 +4554,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Orts Llopis, Luis",
@@ -7963,7 +7963,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Paya Peñalver, Paula",
@@ -8370,7 +8370,7 @@
    "municipio": "Murcia",
    "localidad": "Murcia 3",
    "direccion": "Plaza Santa Eulalia, Nº 7",
-   "telefono": "968212947,",
+   "telefono": "968212947",
    "agrupacion": 6,
    "guardias": [],
    "horario": ""
@@ -10714,7 +10714,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Casanueva Luis, Alicia",
@@ -11882,7 +11882,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Garre Rodenas, Carolina",
@@ -13017,7 +13017,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Hernandez Rodrigo, David Emilio",
@@ -16187,7 +16187,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Garcia-Estañ Mino, Fuensanta Y Rosario",
@@ -21284,7 +21284,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Perez Martinez,Pedro Angel",
@@ -21969,7 +21969,7 @@
    "municipio": "Cartagena",
    "localidad": "Cartagena",
    "direccion": "Cl.Carmen Conde- Urbincasa, Esquina Antonio Oliver",
-   "telefono": "968510805,",
+   "telefono": "968510805",
    "agrupacion": 11,
    "guardias": [
     "2026-01-02",
@@ -25435,7 +25435,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Sanchez-Peñuela Tomas, Juan Bautista, Y Sanchez- Peñuela Lejarraga, Maria Del Mar",
@@ -25834,7 +25834,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Martinez Gomez, Alfonso",
@@ -30927,7 +30927,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Sanchez Jurado, Miguel Angel",
@@ -31313,7 +31313,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Samper Saura, Rocio Del Mar",
@@ -32908,7 +32908,7 @@
    "municipio": "Lorca",
    "localidad": "Lorca",
    "direccion": "Camino De La Monja, S/N- Purias",
-   "telefono": "968482840,",
+   "telefono": "968482840",
    "agrupacion": 23,
    "guardias": [],
    "horario": ""
@@ -33975,7 +33975,7 @@
     "2026-12-30",
     "2026-12-31"
    ],
-   "horario": "24 horas"
+   "horario": "24 h"
   },
   {
    "nombre": "Villar Bueno, Joaquin",
@@ -37357,7 +37357,7 @@
    "municipio": "Lorca",
    "localidad": "Zarcilla De Ramos- Lorca",
    "direccion": "Calle Sastra, Nº 2, Esquina Calle Larga-Zarcilla De Ramos",
-   "telefono": "968499738,",
+   "telefono": "968499738",
    "agrupacion": 24,
    "guardias": [
     "2026-01-02",
