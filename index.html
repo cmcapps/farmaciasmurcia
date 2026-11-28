@@ -348,6 +348,12 @@
     marcarPestana('cerca');
     const lista = deGuardia();
     if (!lista.length) return aviso('No hay farmacias de guardia registradas para hoy. Consulte el 112 en caso de urgencia.');
+    // Sin coordenadas no se puede calcular la distancia: se muestran todas las de hoy
+    if (!lista.some(f => f.lat != null)) {
+      $res.innerHTML = '<h2 class="titulo">Farmacias de guardia hoy</h2>' +
+        lista.map(f => tarjeta(f, null, false)).join('');
+      return;
+    }
     if (!navigator.geolocation) return sinPosicion();
 
     $res.innerHTML = '<p class="aviso"><span>Buscando su posición…</span></p>';
