@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Farmacias Murcia">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <title>Farmacias Murcia</title>
 <style>
   :root {
@@ -80,7 +80,7 @@
     border: 1px solid rgba(241,200,90,.45);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 20px rgba(0,0,0,.18);
   }
-  .marca svg { width: 52px; height: 52px; }
+  .marca img { width: 72px; height: 72px; border-radius: 18px; display: block; }
   header h1 {
     margin: 0;
     font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
@@ -240,14 +240,7 @@
 <body>
 
 <header id="cabecera">
-  <div class="marca" aria-hidden="true">
-    <svg viewBox="0 0 512 512">
-      <rect width="512" height="512" rx="110" fill="rgba(255,255,255,0)"/>
-      <defs><linearGradient id="oroCab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c85a"/><stop offset="1" stop-color="#c9962a"/></linearGradient></defs>
-      <rect x="206" y="104" width="100" height="304" rx="22" fill="url(#oroCab)"/>
-      <rect x="104" y="206" width="304" height="100" rx="22" fill="url(#oroCab)"/>
-    </svg>
-  </div>
+  <div class="marca" aria-hidden="true"><img src="icon-512.png" alt="" width="72" height="72"></div>
   <h1 id="tituloCabecera">Farmacias de guardia</h1>
   <p id="subtituloCabecera" class="oculto"></p>
   <p id="fecha"></p>
@@ -517,12 +510,22 @@
     pintarLista(lista, cabeceraMunicipio(m, $loc.value));
   }
 
-  // Fotos de cabecera por municipio (solo las que tienen licencia verificada)
-  const FONDOS = {
-    'Murcia': {
-      url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Catedral_de_Santa_Mar%C3%ADa,_Murcia,_Espa%C3%B1a,_2022-07-12,_DD_33-35_HDR.jpg?width=1200',
-      credito: 'Foto: Diego Delso (CC BY-SA 4.0), Wikimedia Commons'
-    }
+  // Cabecera por municipio: motivo generado según la comarca (sin fotos de pago)
+  const COMARCAS = {
+    huerta: ['Murcia','Alcantarilla','Alguazas','Beniel','Santomera','Molina de Segura','Torres de Cotillas (Las)','Campos del Río','Ceutí','Lorquí','Fortuna','Fuente Álamo de Murcia'],
+    costa: ['Cartagena','Mazarrón','Águilas','San Javier','San Pedro del Pinatar','Alcázares (Los)','Unión (La)','Torre-Pacheco','Blanca'],
+    altiplano: ['Caravaca de la Cruz','Cehegín','Bullas','Moratalla','Calasparra','Jumilla','Yecla','Abanilla','Mula','Albudeite','Pliego','Ojós','Ricote'],
+    valle: ['Abarán','Archena','Cieza','Ulea','Villanueva del Río Segura','Lorca','Totana','Alhama de Murcia','Puerto Lumbreras','Librilla','Aledo']
+  };
+  const MOTIVOS = {
+    huerta: '<circle cx="860" cy="60" r="120" fill="#f1c85a" opacity=".22"/><g fill="none" stroke="#f1c85a" stroke-opacity=".28" stroke-width="3">' + [0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*120} 0 Q ${i*120+60} 80 ${i*120} 160"/>`).join('') + '</g>',
+    costa: '<g fill="none" stroke="#f1c85a" stroke-opacity=".35" stroke-width="4">' + [0,1,2,3].map(i=>`<path d="M0 ${60+i*28} Q 75 ${40+i*28} 150 ${60+i*28} T 300 ${60+i*28} T 450 ${60+i*28} T 600 ${60+i*28} T 750 ${60+i*28} T 900 ${60+i*28}"/>`).join('') + '</g>',
+    altiplano: '<path d="M0 140 L120 60 L220 120 L330 40 L460 130 L560 70 L700 140 L800 50 L900 120 L1000 80 L1000 160 L0 160Z" fill="#f1c85a" opacity=".22"/><path d="M0 160 L140 100 L260 150 L400 90 L540 150 L700 105 L860 150 L1000 115 L1000 160Z" fill="#7d1420" opacity=".35"/>',
+    valle: '<path d="M0 150 Q 150 80 300 130 T 600 110 T 1000 90 L1000 160 L0 160Z" fill="#f1c85a" opacity=".22"/><path d="M0 160 Q 200 120 400 150 T 800 130 T 1000 140 L1000 160Z" fill="#7d1420" opacity=".3"/>'
+  };
+  const FONDO_BASE = m => {
+    const zona = Object.keys(COMARCAS).find(z => COMARCAS[z].includes(m)) || 'huerta';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 160" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c42a38"/><stop offset="1" stop-color="#5e0f19"/></linearGradient></defs><rect width="1000" height="160" fill="url(#g)"/>${MOTIVOS[zona]}</svg>`;
   };
 
   function aplicarCabecera(m) {
@@ -541,15 +544,16 @@
   function aplicarFondo(m) {
     const cabecera = $('cabecera');
     aplicarCabecera(m);
-    const f = FONDOS[m];
-    if (f) {
-      cabecera.style.setProperty('--foto', `url("${f.url}")`);
-      cabecera.classList.add('con-foto');
-      $('credito').textContent = f.credito;
-    } else {
+    if (!m) {
       cabecera.classList.remove('con-foto');
       $('credito').textContent = '';
+      return;
     }
+    const svg = FONDO_BASE(m);
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    cabecera.style.setProperty('--foto', `url("${url}")`);
+    cabecera.classList.add('con-foto');
+    $('credito').textContent = '';
   }
 
   $btnCerca.addEventListener('click', () => {
