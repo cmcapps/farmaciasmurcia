@@ -197,6 +197,20 @@
     background: var(--verde);
   }
   .card.cerca::before { background: var(--exito); }
+  .ficha-cabecera {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 20px);
+  }
+  .ficha-datos { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .fachada-lateral {
+    flex: 0 0 clamp(76px, 24%, 144px);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px #102d2424;
+  }
+  .fachada-lateral img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .fachada-lateral:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .card h3 {
     margin: 8px 0 8px; font-family: Georgia, "Iowan Old Style", serif;
     font-weight: 500; font-size: 26px; color: var(--verde-profundo); line-height: 1.2;
@@ -418,17 +432,22 @@
       : encodeURIComponent(`${f.nombre} ${f.direccion}, ${f.localidad}, ${f.municipio}, Murcia`);
     return `
       <article class="card ${esCercana ? 'cerca' : ''}">
-        <div>
-          ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
-          ${f.horario ? `<span class="chip">${f.horario === '24 h' ? '🕐 Abierta 24 horas' : '🕘 De 9 a 22 h'}</span>` : ''}
+        <div class="ficha-cabecera">
+          <div class="ficha-datos">
+            <div>
+              ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
+              ${f.horario ? `<span class="chip">${f.horario === '24 h' ? '🕐 Abierta 24 horas' : '🕘 De 9 a 22 h'}</span>` : ''}
+            </div>
+            <h3>${f.nombre}</h3>
+            <p class="direccion">${f.direccion}</p>
+            <p>${f.localidad} · ${f.municipio}</p>
+          </div>
+          ${foto ? `<a class="fachada-lateral" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar foto de la fachada">
+            <img src="https://torrepachecodespierta.es/farmacias/${foto}.webp" alt="Fachada de la farmacia" width="144" height="108" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true">
+          </a>` : ''}
         </div>
-        <h3>${f.nombre}</h3>
-        <p class="direccion">${f.direccion}</p>
-        <p>${f.localidad} · ${f.municipio}</p>
         <a class="btn verde" href="tel:${telefono}">${ICONO.telefono} Llamar ${f.telefono}</a>
         <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">${ICONO.mapa} Cómo llegar</a>
-        ${foto ? `<a class="btn sec" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer" style="display:block;width:fit-content">Ver foto de fachada<img src="https://torrepachecodespierta.es/farmacias/${foto}.webp" alt="" width="180" height="110" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true" style="margin-top:8px;max-width:100%;height:110px;object-fit:cover;border-radius:8px"></a>
-        <p><small>Fuente: <a href="https://torrepachecodespierta.es/servicios/farmacias-de-guardia/" target="_blank" rel="noopener noreferrer">Torre-Pacheco Despierta</a></small></p>` : ''}
       </article>`;
   }
 
