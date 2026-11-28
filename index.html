@@ -106,7 +106,7 @@
     opacity: .85; margin: 0 0 4px;
   }
 
-  main { max-width: 680px; margin: -26px auto 0; padding: 0 18px 28px; position: relative; }
+  main { max-width: 680px; margin: 22px auto 0; padding: 0 18px 28px; position: relative; }
 
   /* ---------- Avisos ---------- */
   .aviso {
@@ -592,8 +592,8 @@
     const sub = $('subtituloCabecera');
     if (m) {
       titulo.textContent = m;
-      sub.textContent = 'Farmacias de guardia';
-      sub.classList.remove('oculto');
+      sub.textContent = '';
+      sub.classList.add('oculto');
     } else {
       titulo.textContent = 'Farmacias de guardia';
       sub.classList.add('oculto');
