@@ -133,23 +133,25 @@
 
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; min-height: 62px; padding: 14px 16px; margin: 12px 0 0;
-    font: inherit; font-size: 21px; font-weight: 600; letter-spacing: .2px;
-    color: #fff; background: var(--verde);
-    border: 1px solid transparent; border-radius: 18px; cursor: pointer;
-    text-decoration: none; text-align: center;
-    box-shadow: 0 6px 16px rgba(19, 124, 134, .25);
+    width: 100%; min-height: 58px; padding: 14px 18px;
+    border: 2px solid transparent; border-radius: 18px;
+    font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .2px;
+    cursor: pointer; text-decoration: none;
+    background: linear-gradient(180deg, #1a8a94, var(--verde-profundo));
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(11, 79, 90, .22);
     transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
   }
   .btn svg { flex: 0 0 24px; width: 24px; height: 24px; }
-  .btn:hover { box-shadow: 0 10px 22px rgba(19, 124, 134, .3); }
+  .btn:hover { box-shadow: 0 12px 24px rgba(11, 79, 90, .3); }
   .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .8; cursor: default; transform: none; box-shadow: none; }
-  .btn.sec { background: var(--papel); color: var(--verde-profundo); border-color: #bcd9d7; box-shadow: none; }
+  .btn.sec { background: #fff; color: var(--verde-profundo); border-color: #b9d8d5; box-shadow: none; }
   .btn.sec:hover { background: #f4fbfa; }
-  .btn.verde { background: var(--exito); box-shadow: 0 6px 16px rgba(29, 138, 87, .25); }
-  .pestanas .btn { margin-top: 0; min-height: 66px; }
-  .pestanas .btn.activo { background: var(--verde-profundo); color: #fff; border-color: var(--verde-profundo); box-shadow: none; }
+  .btn.verde { background: linear-gradient(180deg, #e0b04a, #b7841c); color: #3d2a05; box-shadow: 0 8px 18px rgba(183, 132, 28, .3); }
+  .btn:disabled.verde { background: linear-gradient(180deg, #f2d47f, #d8a93c); color: #3d2a05; }
+  .pestanas .btn { margin-top: 0; min-height: 64px; font-size: 17px; }
+  .pestanas .btn.activo { background: var(--verde-profundo); color: #fff; border-color: #f1c85a; box-shadow: none; }
 
   label {
     display: block; font-weight: 600; color: var(--tinta-suave);
@@ -196,6 +198,26 @@
   }
   .chip.exito { background: #dff3e8; color: var(--exito); }
   .chip svg { width: 16px; height: 16px; }
+  .cab-municipio {
+    margin: 22px 0 14px; padding: 16px 18px;
+    border-radius: 18px; color: #fff;
+    background: linear-gradient(135deg, #c52a38, #7d1420);
+    box-shadow: 0 8px 18px rgba(125, 20, 32, .25);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .cab-municipio h2 { margin: 0; font-family: Georgia, serif; font-size: 24px; font-weight: 600; }
+  .cab-municipio small { display: block; opacity: .85; font-size: 14px; margin-top: 2px; }
+  .fav-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #f1c85a; color: #3d2a05; font-size: 14px; font-weight: 700;
+  }
+  .fav-pill svg { width: 16px; height: 16px; }
+  .bloque-titulo {
+    margin: 22px 0 10px; font-size: 16px; font-weight: 700;
+    color: var(--verde-profundo); text-transform: uppercase; letter-spacing: 1px;
+  }
+
   .card .btn { margin-top: 14px; }
 
   /* Imagen de fondo de la cabecera según el municipio */
@@ -457,12 +479,12 @@
     const LIMITE = 5;
     const bloque = (titulo2, items, id) => {
       if (!items.length) return '';
-      const cab = `<h2 class="titulo">${titulo2}</h2>`;
+      const cab = `<h3 class="bloque-titulo">${titulo2}</h3>`;
       if (items.length <= LIMITE) return cab + items.map(f => tarjeta(f, null, false)).join('');
       return cab + items.slice(0, LIMITE).map(f => tarjeta(f, null, false)).join('') +
         `<button class="btn sec" id="${id}">Ver las ${items.length} farmacias</button>`;
     };
-    $res.innerHTML = (titulo ? `<h2 class="titulo">${titulo}</h2>` : '') +
+    $res.innerHTML = (titulo || '') +
       bloque('Abiertas 24 horas', h24, 'verTodas24') +
       bloque('De 9 a 22 h', resto, 'verTodasDia');
     const expandir = (id, items) => {
@@ -471,6 +493,13 @@
     };
     expandir('verTodas24', h24);
     expandir('verTodasDia', resto);
+  }
+
+  function cabeceraMunicipio(m, loc) {
+    const fav = municipioFavorito() === m;
+    const pill = fav ? `<span class="fav-pill">${ICONO.estrella} Favorito</span>` : '';
+    const sub = loc ? `<small>${loc}</small>` : '';
+    return `<div class="cab-municipio"><div><h2>${m}</h2>${sub}</div>${pill}</div>`;
   }
 
   function mostrarMunicipio() {
@@ -485,7 +514,7 @@
     if (!lista.length) {
       return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
-    pintarLista(lista);
+    pintarLista(lista, cabeceraMunicipio(m, $loc.value));
   }
 
   // Fotos de cabecera por municipio (solo las que tienen licencia verificada)
