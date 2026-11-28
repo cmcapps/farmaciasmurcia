@@ -524,6 +524,9 @@
     valle: '<path d="M0 150 Q 150 80 300 130 T 600 110 T 1000 90 L1000 160 L0 160Z" fill="#f1c85a" opacity=".22"/><path d="M0 160 Q 200 120 400 150 T 800 130 T 1000 140 L1000 160Z" fill="#7d1420" opacity=".3"/>'
   };
   // Cada municipio tiene su propio dibujo: semilla = nombre, motivos según la comarca
+  const FONDOS = {
+    'Murcia': 'fondos/murcia.jpg'
+  };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
   const FONDO_BASE = m => {
     const zona = Object.keys(COMARCAS).find(z => COMARCAS[z].includes(m)) || 'huerta';
@@ -568,7 +571,7 @@
       return;
     }
     const svg = FONDO_BASE(m);
-    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
     cabecera.classList.add('con-foto');
     $('credito').textContent = '';
