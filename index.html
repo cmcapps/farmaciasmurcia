@@ -150,8 +150,19 @@
   .btn.sec:hover { background: #f4fbfa; }
   .btn.verde { background: linear-gradient(180deg, #e0b04a, #b7841c); color: #3d2a05; box-shadow: 0 8px 18px rgba(183, 132, 28, .3); }
   .btn:disabled.verde { background: linear-gradient(180deg, #f2d47f, #d8a93c); color: #3d2a05; }
-  .pestanas .btn { margin-top: 0; min-height: 64px; font-size: 17px; }
-  .pestanas .btn.activo { background: var(--verde-profundo); color: #fff; border-color: #f1c85a; box-shadow: none; }
+  .pestanas .btn {
+    margin-top: 0; min-height: 56px; font-size: 16px; font-weight: 700;
+    background: #fff; color: var(--verde-profundo);
+    border: 1.5px solid #cfdedb; border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
+  }
+  .pestanas .btn svg { width: 20px; height: 20px; flex-basis: 20px; color: #8a1a2b; }
+  .pestanas .btn:hover { background: #fbf6f5; box-shadow: 0 4px 10px rgba(0, 0, 0, .1); }
+  .pestanas .btn.activo {
+    background: linear-gradient(180deg, #8a1a2b, #5e0f19); color: #fff;
+    border-color: #c9962a; box-shadow: 0 6px 14px rgba(94, 15, 25, .28);
+  }
+  .pestanas .btn.activo svg { color: #f1c85a; }
 
   label {
     display: block; font-weight: 600; color: var(--tinta-suave);
@@ -525,7 +536,8 @@
   };
   // Cada municipio tiene su propio dibujo: semilla = nombre, motivos según la comarca
   const FONDOS = {
-    'Murcia': 'fondos/murcia.jpg'
+    'Murcia': 'fondos/murcia.jpg',
+    'Cartagena': 'fondos/cartagena.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
   const FONDO_BASE = m => {
