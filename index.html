@@ -130,7 +130,7 @@
     box-shadow: var(--sombra);
     margin-bottom: 22px;
   }
-  .pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -157,7 +157,8 @@
     border: 1.5px solid #cfdedb; border-radius: 16px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
   }
-  .pestanas .btn svg { width: 20px; height: 20px; flex-basis: 20px; color: #8a1a2b; }
+  .pestanas .btn { font-size: 15px; padding: 10px 6px; gap: 6px; }
+  .pestanas .btn svg { width: 18px; height: 18px; flex-basis: 18px; color: #8a1a2b; }
   .pestanas .btn:hover { background: #fbf6f5; box-shadow: 0 4px 10px rgba(0, 0, 0, .1); }
   .pestanas .btn.activo {
     background: linear-gradient(180deg, #8a1a2b, #5e0f19); color: #fff;
@@ -269,6 +270,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         Por municipio
       </button>
+      <button class="btn sec" id="btnFavs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+        Favoritos
+      </button>
     </div>
 
     <div id="panelMunicipio" class="oculto">
@@ -323,6 +328,7 @@
   const $loc = $('localidad');
   const $btnCerca = $('btnCerca');
   const $btnMun = $('btnMunicipio');
+  const $btnFavs = $('btnFavs');
 
   // Fecha de hoy en formato AAAA-MM-DD (hora local)
   const hoy = new Date();
@@ -335,17 +341,32 @@
   // Preferencias guardadas en el dispositivo
   function guardarMunicipio(m) { try { localStorage.setItem(CLAVE, m); } catch (e) {} }
   function municipioGuardado() { try { return localStorage.getItem(CLAVE); } catch (e) { return null; } }
-  function municipioFavorito() { try { return localStorage.getItem(CLAVE_FAV); } catch (e) { return null; } }
+  // Hasta 5 municipios favoritos; migra el favorito único anterior
+  const CLAVE_FAVS = 'farmacias-favoritos';
+  const MAX_FAVS = 5;
+  function favoritos() {
+    try {
+      const v = JSON.parse(localStorage.getItem(CLAVE_FAVS) || 'null');
+      if (Array.isArray(v)) return v;
+      const antiguo = localStorage.getItem(CLAVE_FAV);
+      return antiguo ? [antiguo] : [];
+    } catch (e) { return []; }
+  }
+  function guardarFavoritos(lista) { try { localStorage.setItem(CLAVE_FAVS, JSON.stringify(lista)); } catch (e) {} }
+  function municipioFavorito() { return favoritos()[0] || null; }
 
   function actualizarBotonFav() {
-    const fav = municipioFavorito();
+    const lista = favoritos();
     const m = $mun.value;
     const b = $('btnFavorito');
-    if (fav === m) {
-      b.innerHTML = ICONO.estrella + ' Municipio favorito';
+    if (lista.includes(m)) {
+      b.innerHTML = ICONO.estrella + ' Quitar de favoritos';
+      b.disabled = false;
+    } else if (lista.length >= MAX_FAVS) {
+      b.innerHTML = ICONO.estrellaVacia + ' Ya tiene ' + MAX_FAVS + ' favoritos';
       b.disabled = true;
     } else {
-      b.innerHTML = ICONO.estrellaVacia + ' Guardar ' + m + ' como favorito';
+      b.innerHTML = ICONO.estrellaVacia + ' Añadir a favoritos';
       b.disabled = false;
     }
   }
@@ -394,6 +415,7 @@
   function marcarPestana(boton) {
     $btnCerca.classList.toggle('activo', boton === 'cerca');
     $btnMun.classList.toggle('activo', boton === 'municipio');
+    $btnFavs.classList.toggle('activo', boton === 'favs');
   }
 
   // Opción por defecto: la más cercana
@@ -501,7 +523,7 @@
   }
 
   function cabeceraMunicipio(m, loc) {
-    const fav = municipioFavorito() === m;
+    const fav = favoritos().includes(m);
     const pill = fav ? `<span class="fav-pill">${ICONO.estrella} Favorito</span>` : '';
     const sub = loc ? `<small>${loc}</small>` : '';
     return `<div class="cab-municipio"><div><h2>${m}</h2>${sub}</div>${pill}</div>`;
@@ -603,9 +625,32 @@
   });
 
   $('btnFavorito').addEventListener('click', () => {
-    try { localStorage.setItem(CLAVE_FAV, $mun.value); } catch (e) {}
+    const lista = favoritos();
+    const m = $mun.value;
+    if (lista.includes(m)) guardarFavoritos(lista.filter(x => x !== m));
+    else if (lista.length < MAX_FAVS) guardarFavoritos([...lista, m]);
     actualizarBotonFav();
   });
+
+  // Pestaña Favoritos: las farmacias de guardia de hoy de cada municipio guardado
+  function mostrarFavoritos() {
+    marcarPestana('favs');
+    $panel.classList.add('oculto');
+    const lista = favoritos();
+    if (!lista.length) {
+      return aviso('Aún no tiene municipios favoritos. Elija uno en «Por municipio» y pulse «Añadir a favoritos».');
+    }
+    $res.innerHTML = lista.map(m => {
+      const items = deGuardia().filter(f => f.municipio === m);
+      const cab = `<h2 class="titulo">${m}</h2>`;
+      if (!items.length) {
+        return cab + `<p class="aviso"><span>No hay farmacias de guardia hoy en ${m}. Llame al 112 en caso de urgencia.</span></p>`;
+      }
+      const resto = items.length > 5 ? `<p class="aviso"><span>Hay ${items.length - 5} farmacias más en ${m}: use «Por municipio».</span></p>` : '';
+      return cab + items.slice(0, 5).map(f => tarjeta(f, null, false)).join('') + resto;
+    }).join('');
+  }
+  $btnFavs.addEventListener('click', mostrarFavoritos);
 
   $mun.addEventListener('change', rellenarLocalidades);
   $loc.addEventListener('change', mostrarMunicipio);
