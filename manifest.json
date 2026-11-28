@@ -1,6 +1,6 @@
 {
-  "name": "Farmacias de guardia · Murcia",
-  "short_name": "Farmacias",
+  "name": "Farmacias Murcia",
+  "short_name": "Farmacias Murcia",
   "description": "Farmacias de guardia de la Región de Murcia",
   "start_url": "./index.html",
   "scope": "./",
