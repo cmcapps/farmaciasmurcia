@@ -226,6 +226,12 @@
     background: #f1c85a; color: #3d2a05; font-size: 14px; font-weight: 700;
   }
   .fav-pill svg { width: 16px; height: 16px; }
+  .cab-fav {
+    margin: 22px 0 14px; padding: 14px 18px; border-radius: 18px; color: #fff;
+    background: linear-gradient(135deg, hsl(var(--t), 58%, 42%), hsl(var(--t), 60%, 26%));
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
+  }
+  .cab-fav h2 { margin: 0; font-family: Georgia, serif; font-size: 22px; font-weight: 600; }
   .bloque-titulo {
     margin: 22px 0 10px; font-size: 16px; font-weight: 700;
     color: var(--verde-profundo); text-transform: uppercase; letter-spacing: 1px;
@@ -682,9 +688,11 @@
       return aviso('Aún no tiene municipios favoritos. Elija uno en «Por municipio» y pulse «Añadir a favoritos».');
     }
     obtenerPosicion(pos => {
-      $res.innerHTML = lista.map(m => {
+      $res.innerHTML = lista.map((m, i) => {
         const items = ordenarPorCercania(deGuardia().filter(f => f.municipio === m), pos);
-        const cab = `<h2 class="titulo">${m}</h2>`;
+        // Cada favorito con su color: tono distinto según su posición en la lista
+        const tono = (i * 72 + 350) % 360;
+        const cab = `<div class="cab-fav" style="--t:${tono}"><h2>${m}</h2></div>`;
         if (!items.length) {
           return cab + `<p class="aviso"><span>No hay farmacias de guardia hoy en ${m}. Llame al 112 en caso de urgencia.</span></p>`;
         }
