@@ -225,6 +225,7 @@
     .fachada-lateral { flex: none; width: 100%; aspect-ratio: 16 / 9; }
   }
   .fachada-lateral:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .titulares { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: #3f4f4d; overflow-wrap: anywhere; }
   .card h3 {
     margin: 8px 0 8px; font-family: Georgia, "Iowan Old Style", serif;
     font-weight: 500; font-size: 26px; color: hsl(var(--m, 190), 50%, 26%); line-height: 1.2;
@@ -453,6 +454,8 @@
   function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
     const foto = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
+    // El campo «nombre» trae a veces los titulares, no el nombre comercial
+    const titulares = f.nombre.length > 40 || /,|\sY\s/.test(f.nombre);
     const destino = (f.lat != null && f.lng != null)
       ? `${f.lat},${f.lng}`
       : encodeURIComponent(`${f.nombre} ${f.direccion}, ${f.localidad}, ${f.municipio}, Murcia`);
@@ -464,7 +467,8 @@
               ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
               ${f.horario ? `<span class="chip">${textoHorario(f.horario)}</span>` : ''}
             </div>
-            <h3>${f.nombre}</h3>
+            <h3>${titulares ? 'Farmacia de guardia' : f.nombre}</h3>
+            ${titulares ? `<p class="titulares"><strong>Titulares:</strong> ${f.nombre}</p>` : ''}
             <p class="direccion">${f.direccion}</p>
             <p>${f.localidad}${f.municipio !== municipioVista ? ' · ' + f.municipio : ''}</p>
           </div>
