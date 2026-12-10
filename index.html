@@ -617,6 +617,8 @@
     return `<div class="cab-municipio"><div><h2>${m}</h2>${sub}</div>${pill}</div>`;
   }
 
+  // Municipios cuyo cuadrante del BORM 2026 no permite completar el año (reglas especiales o sin cuadrante)
+  const SIN_CALENDARIO = ['Santomera', 'Unión (La)', 'Cehegín', 'Torres de Cotillas (Las)', 'Alguazas', 'San Pedro del Pinatar'];
   function mostrarMunicipio() {
     marcarPestana('municipio');
     const m = $mun.value;
@@ -627,6 +629,9 @@
       f.municipio === m && ($loc.value === '' || f.localidad === $loc.value)
     );
     if (!lista.length) {
+      if (SIN_CALENDARIO.includes(m)) {
+        return aviso(`Todavía no tenemos el calendario de guardias de ${m} para hoy. Consulte la farmacia de guardia en la web del Colegio de Farmacéuticos (web.cofrm.com) o llamando al 968 27 74 00. En caso de urgencia, llame al 112.`);
+      }
       return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
     obtenerPosicion(pos => pintarLista(ordenarPorCercania(lista, pos), cabeceraMunicipio(m, $loc.value)));
