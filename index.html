@@ -451,6 +451,17 @@
     "968585872": "marin-saura-d3bde308"
   };
 
+  const fachadasITREM = {
+  "Cehegín": {
+    "968740519": "fachada-itrem-1835.webp",
+    "968740452": "fachada-itrem-1833.webp"
+  },
+  "Molina de Segura": {
+    "968610899": "fachada-itrem-1826.webp",
+    "968612651": "fachada-itrem-1829.webp"
+  }
+};
+
   // Un tono fijo por municipio (ángulo áureo entre municipios ordenados alfabéticamente)
   function tonoMunicipio(m) {
     const lista = [...new Set(farmacias.map(f => f.municipio))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -465,7 +476,9 @@
 
   function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
-    const foto = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
+    const fotoTorre = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
+    const fotoITREM = fachadasITREM[f.municipio]?.[telefono];
+    const foto = fotoTorre ? `https://torrepachecodespierta.es/farmacias/${fotoTorre}.webp` : fotoITREM;
     // El campo «nombre» trae a veces los titulares, no el nombre comercial
     const titulares = f.nombre.length > 40 || /,|\sY\s/.test(f.nombre);
     const destino = (f.lat != null && f.lng != null)
@@ -484,10 +497,11 @@
             <p class="direccion">${f.direccion}</p>
             <p>${f.localidad}${f.municipio !== municipioVista ? ' · ' + f.municipio : ''}</p>
           </div>
-          ${foto ? `<a class="fachada-lateral" href="https://torrepachecodespierta.es/farmacias/${foto}.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar foto de la fachada">
-            <img src="https://torrepachecodespierta.es/farmacias/${foto}.webp" alt="Fachada de la farmacia" width="144" height="108" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true">
+          ${foto ? `<a class="fachada-lateral" href="${foto}" target="_blank" rel="noopener noreferrer" aria-label="Ampliar foto de la fachada">
+            <img src="${foto}" alt="Fachada de la farmacia" width="144" height="108" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true">
           </a>` : ''}
         </div>
+        ${fotoITREM ? '<p class="titulares">Foto de referencia · <a href="https://datos.gob.es/es/catalogo/a14002961-farmacias" target="_blank" rel="noopener noreferrer">Turismo Región de Murcia (ITREM)</a></p>' : ''}
         <a class="btn verde" href="tel:${telefono}">${ICONO.telefono} Llamar ${f.telefono}</a>
         <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">${ICONO.mapa} Cómo llegar</a>
       </article>`;
