@@ -699,6 +699,7 @@
     'Mazarrón': 'fondos/mazarron.jpg',
     'Águilas': 'fondos/aguilas.jpg',
     'San Javier': 'fondos/san-javier.jpg',
+    'Fuente Álamo de Murcia': 'fuente-alamo-ayuntamiento.webp',
     'Torre-Pacheco': 'fondos/torre-pacheco.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -748,7 +749,11 @@
     const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
     cabecera.classList.add('con-foto');
-    $('credito').textContent = '';
+    const credito = $('credito');
+    credito.textContent = '';
+    if (m === 'Fuente Álamo de Murcia') {
+      credito.innerHTML = 'Ayuntamiento · <a href="https://commons.wikimedia.org/wiki/File:Ayuntamiento_de_Fuente_%C3%81lamo_de_Murcia.jpg" target="_blank" rel="noopener">Pedro J Pacheco</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · recorte y WebP';
+    }
   }
 
   $btnCerca.addEventListener('click', () => {
