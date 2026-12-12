@@ -578,10 +578,42 @@
     rellenarLocalidades();
   }
 
+  // Directorio visual: estas fichas no forman parte del listado de guardias.
+  const directorioFachadas = {
+    'Torre-Pacheco': [{
+      localidad: 'Roldán',
+      ficha: `<article class="card">
+        <div class="ficha-cabecera">
+          <div class="ficha-datos">
+            <h4>Nueva Farmacia de Roldán</h4>
+            <p class="direccion">Calle Los Rubios, 1, esquina con calle San José</p>
+            <p>Roldán · Horario no confirmado; llama antes de ir.</p>
+          </div>
+          <a class="fachada-lateral" href="fachada-roldan-laorden.webp" target="_blank" rel="noopener" aria-label="Ampliar foto de la fachada de Nueva Farmacia de Roldán">
+            <img src="fachada-roldan-laorden.webp" alt="Fachada de Nueva Farmacia de Roldán" width="144" height="108" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <a class="btn verde" href="tel:968589665">Llamar 968 58 96 65</a>
+        <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&amp;destination=Nueva%20Farmacia%20de%20Rold%C3%A1n%2C%20Calle%20Los%20Rubios%201%2C%20Rold%C3%A1n" target="_blank" rel="noopener">Cómo llegar</a>
+        <p><small>Foto: <a href="https://commons.wikimedia.org/wiki/File:Building_in_Rold%C3%A1n,_Torre-Pacheco_04.jpg" target="_blank" rel="noopener">Ocypo, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · redimensionada y convertida a WebP.</small></p>
+      </article>`
+    }]
+  };
+  function mostrarDirectorioFachadas(m, loc) {
+    const fichas = (directorioFachadas[m] || []).filter(f => !loc || f.localidad === loc);
+    if (!fichas.length) return;
+    $res.insertAdjacentHTML('beforeend', `<section aria-label="Fachadas de referencia">
+      <h3 class="bloque-titulo">Fachadas de referencia</h3>
+      <p>Directorio visual. Estas fichas no indican farmacias de guardia.</p>
+      ${fichas.map(f => f.ficha).join('')}
+    </section>`);
+  }
+
   function rellenarLocalidades(sinCambiarVista) {
     const localidades = [...new Set(
       farmacias.filter(f => f.municipio === $mun.value).map(f => f.localidad)
-    )].sort();
+      .concat((directorioFachadas[$mun.value] || []).map(f => f.localidad))
+    )].sort((a, b) => a.localeCompare(b, 'es'));
     $loc.innerHTML = '<option value="">Todas las localidades</option>' +
       localidades.map(l => `<option>${l}</option>`).join('');
     if (!sinCambiarVista) mostrarMunicipio();
@@ -628,13 +660,23 @@
     const lista = deGuardia().filter(f =>
       f.municipio === m && ($loc.value === '' || f.localidad === $loc.value)
     );
+    const localidadVista = $loc.value;
     if (!lista.length) {
+      if ((directorioFachadas[m] || []).some(f => !localidadVista || f.localidad === localidadVista)) {
+        aviso('No consta una guardia para esta selección. Consulte el Colegio de Farmacéuticos (web.cofrm.com, 968 27 74 00).');
+        mostrarDirectorioFachadas(m, localidadVista);
+        return;
+      }
       if (SIN_CALENDARIO.includes(m)) {
         return aviso(`Todavía no tenemos el calendario de guardias de ${m} para hoy. Consulte la farmacia de guardia en la web del Colegio de Farmacéuticos (web.cofrm.com) o llamando al 968 27 74 00. En caso de urgencia, llame al 112.`);
       }
       return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
     }
-    obtenerPosicion(pos => pintarLista(ordenarPorCercania(lista, pos), cabeceraMunicipio(m, $loc.value)));
+    obtenerPosicion(pos => {
+      if ($mun.value !== m || $loc.value !== localidadVista || $panel.classList.contains('oculto')) return;
+      pintarLista(ordenarPorCercania(lista, pos), cabeceraMunicipio(m, localidadVista));
+      mostrarDirectorioFachadas(m, localidadVista);
+    });
   }
 
   // Cabecera por municipio: motivo generado según la comarca (sin fotos de pago)
