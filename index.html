@@ -474,7 +474,7 @@
     return '🕘 ' + h;
   }
 
-  function tarjeta(f, km, esCercana) {
+  function tarjeta(f, km, esCercana, esDirectorio = false) {
     const telefono = f.telefono.replace(/\s/g, '');
     const fotoTorre = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
     const fotoITREM = fachadasITREM[f.municipio]?.[telefono];
@@ -489,10 +489,10 @@
         <div class="ficha-cabecera">
           <div class="ficha-datos">
             <div>
-              ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
-              ${f.horario ? `<span class="chip">${textoHorario(f.horario)}</span>` : ''}
+              ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
+              ${!esDirectorio && f.horario ? `<span class="chip">${textoHorario(f.horario)}</span>` : ''}
             </div>
-            <h3>${titulares ? 'Farmacia de guardia' : f.nombre}</h3>
+            <h3>${titulares ? (esDirectorio ? 'Farmacia' : 'Farmacia de guardia') : f.nombre}</h3>
             ${titulares ? `<p class="titulares"><strong>Titulares:</strong> ${f.nombre}</p>` : ''}
             <p class="direccion">${f.direccion}</p>
             <p>${f.localidad}${f.municipio !== municipioVista ? ' · ' + f.municipio : ''}</p>
@@ -613,13 +613,23 @@
       </article>`
     }]
   };
+  function fichasConFachada(m, loc) {
+    const coincide = f => !loc || f.localidad === loc;
+    const fotosMunicipio = fachadasITREM[m];
+    const fichas = (directorioFachadas[m] || []).filter(coincide).map(f => f.ficha);
+    if (!fotosMunicipio) return fichas;
+    return fichas.concat(farmacias.filter(f =>
+      f.municipio === m && coincide(f) && fotosMunicipio[f.telefono.replace(/\s/g, '')]
+    ).map(f => tarjeta(f, null, false, true)));
+  }
+
   function mostrarDirectorioFachadas(m, loc) {
-    const fichas = (directorioFachadas[m] || []).filter(f => !loc || f.localidad === loc);
+    const fichas = fichasConFachada(m, loc);
     if (!fichas.length) return;
     $res.insertAdjacentHTML('beforeend', `<section aria-label="Fachadas de referencia">
       <h3 class="bloque-titulo">Fachadas de referencia</h3>
-      <p>Directorio visual. Estas fichas no indican farmacias de guardia.</p>
-      ${fichas.map(f => f.ficha).join('')}
+      <p>Fotos para reconocer la entrada. Consulta arriba las guardias de hoy.</p>
+      ${fichas.join('')}
     </section>`);
   }
 
@@ -676,21 +686,16 @@
     );
     const localidadVista = $loc.value;
     if (!lista.length) {
-      if ((directorioFachadas[m] || []).some(f => !localidadVista || f.localidad === localidadVista)) {
-        aviso('No consta una guardia para esta selección. Consulte el Colegio de Farmacéuticos (web.cofrm.com, 968 27 74 00).');
-        mostrarDirectorioFachadas(m, localidadVista);
-        return;
-      }
-      if (SIN_CALENDARIO.includes(m)) {
-        return aviso(`Todavía no tenemos el calendario de guardias de ${m} para hoy. Consulte la farmacia de guardia en la web del Colegio de Farmacéuticos (web.cofrm.com) o llamando al 968 27 74 00. En caso de urgencia, llame al 112.`);
-      }
-      return aviso(`No hay farmacias de guardia hoy en ${m}${$loc.value ? ' (' + $loc.value + ')' : ''}. Pruebe otra localidad o llame al 112 en caso de urgencia.`);
-    }
-    obtenerPosicion(pos => {
-      if ($mun.value !== m || $loc.value !== localidadVista || $panel.classList.contains('oculto')) return;
-      pintarLista(ordenarPorCercania(lista, pos), cabeceraMunicipio(m, localidadVista));
+      aviso(SIN_CALENDARIO.includes(m)
+        ? `No tenemos verificada la guardia de ${m} para hoy.`
+        : `No consta una guardia para esta selección en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}.`);
+      $res.insertAdjacentHTML('beforeend', '<p><a href="https://web.cofrm.com/buscador-de-farmacias/" target="_blank" rel="noopener noreferrer">Consultar al Colegio Oficial de Farmacéuticos</a></p>');
       mostrarDirectorioFachadas(m, localidadVista);
-    });
+      return;
+    }
+    // Cargar el municipio sin esperar a que el visitante autorice su ubicación.
+    pintarLista(ordenarPorCercania(lista, posUsuario), cabeceraMunicipio(m, localidadVista));
+    mostrarDirectorioFachadas(m, localidadVista);
   }
 
   // Cabecera por municipio: motivo generado según la comarca (sin fotos de pago)
