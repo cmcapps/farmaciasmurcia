@@ -474,11 +474,16 @@
     return '🕘 ' + h;
   }
 
-  function tarjeta(f, km, esCercana, esDirectorio = false) {
+  function fotoDeFarmacia(f) {
     const telefono = f.telefono.replace(/\s/g, '');
     const fotoTorre = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
     const fotoITREM = fachadasITREM[f.municipio]?.[telefono];
-    const foto = fotoTorre ? `https://torrepachecodespierta.es/farmacias/${fotoTorre}.webp` : fotoITREM;
+    return { foto: fotoTorre ? `https://torrepachecodespierta.es/farmacias/${fotoTorre}.webp` : fotoITREM, fotoITREM };
+  }
+
+  function tarjeta(f, km, esCercana, esDirectorio = false) {
+    const telefono = f.telefono.replace(/\s/g, '');
+    const { foto, fotoITREM } = fotoDeFarmacia(f);
     // El campo «nombre» trae a veces los titulares, no el nombre comercial
     const titulares = f.nombre.length > 40 || /,|\sY\s/.test(f.nombre);
     const destino = (f.lat != null && f.lng != null)
@@ -489,7 +494,7 @@
         <div class="ficha-cabecera">
           <div class="ficha-datos">
             <div>
-              ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
+              ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${f.distanciaAproximada ? 'Municipio a aprox. ' : ''}${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
               ${!esDirectorio && f.horario ? `<span class="chip">${textoHorario(f.horario)}</span>` : ''}
             </div>
             <h3>${titulares ? (esDirectorio ? 'Farmacia' : 'Farmacia de guardia') : f.nombre}</h3>
@@ -542,34 +547,37 @@
     'Unión (La)': [37.6300,-0.9650], 'Villanueva del Río Segura': [38.0400,-1.3300], 'Yecla': [38.6100,-1.1100]
   };
 
+  const enlaceGuardiasOficial = '<a href="https://guardias.cofrm.com/" target="_blank" rel="noopener noreferrer">Consultar al Colegio Oficial de Farmacéuticos</a>';
+
   function mostrarCercanas() {
     marcarPestana('cerca');
     // Cada farmacia usa sus coordenadas o, si no las tiene, las de su municipio
-    const lista = deGuardia().map(f => {
-      const c = CENTRO[f.municipio];
-      return { ...f, lat: f.lat ?? (c ? c[0] : null), lng: f.lng ?? (c ? c[1] : null) };
-    });
-    if (!lista.length) return aviso('No hay farmacias de guardia registradas para hoy. Consulte el 112 en caso de urgencia.');
+    const lista = deGuardia();
+    if (!lista.length) {
+      aviso('No tenemos guardias verificadas para hoy en la app.');
+      $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>`);
+      return;
+    }
     if (!navigator.geolocation) return sinPosicion();
 
     $res.innerHTML = '<p class="aviso"><span>Buscando su posición…</span></p>';
 
     navigator.geolocation.getCurrentPosition(pos => {
       const { latitude, longitude } = pos.coords;
-      const cercanas = lista
-        .filter(f => f.lat != null && f.lng != null)
-        .map(f => ({ ...f, km: distancia(latitude, longitude, f.lat, f.lng) }))
-        .sort((a, b) => a.km - b.km)
-        .slice(0, 3);
+      if (!$btnCerca.classList.contains('activo')) return;
+      posUsuario = { lat: latitude, lng: longitude };
+      const cercanas = ordenarPorCercania(lista, posUsuario)
+        .filter(f => f.km != null).slice(0, 3);
 
       if (!cercanas.length) return sinPosicion();
 
       // Si aún no hay favorito, sitúa el desplegable en el municipio más cercano
       if (!municipioFavorito()) seleccionarMunicipio(cercanas[0].municipio);
 
-      $res.innerHTML = '<h2 class="titulo">Farmacias de guardia más cercanas</h2>' +
-        cercanas.map((f, i) => tarjeta(f, f.km, i === 0)).join('');
-    }, sinPosicion, { timeout: 10000 });
+      const algunaAproximada = cercanas.some(f => f.distanciaAproximada);
+      $res.innerHTML = '<h2 class="titulo">' + (algunaAproximada ? 'Farmacias de guardia en la zona' : 'Farmacias de guardia más cercanas') + '</h2>' +
+        cercanas.map((f, i) => tarjeta(f, f.km, !algunaAproximada && i === 0)).join('');
+    }, () => { if ($btnCerca.classList.contains('activo')) sinPosicion(); }, { timeout: 10000 });
   }
 
   // Sin ubicación se queda en «Más cercana» y avisa; no cambia de pestaña sola
@@ -615,11 +623,9 @@
   };
   function fichasConFachada(m, loc) {
     const coincide = f => !loc || f.localidad === loc;
-    const fotosMunicipio = fachadasITREM[m];
     const fichas = (directorioFachadas[m] || []).filter(coincide).map(f => f.ficha);
-    if (!fotosMunicipio) return fichas;
     return fichas.concat(farmacias.filter(f =>
-      f.municipio === m && coincide(f) && fotosMunicipio[f.telefono.replace(/\s/g, '')]
+      f.municipio === m && coincide(f) && fotoDeFarmacia(f).foto
     ).map(f => tarjeta(f, null, false, true)));
   }
 
@@ -689,7 +695,7 @@
       aviso(SIN_CALENDARIO.includes(m)
         ? `No tenemos verificada la guardia de ${m} para hoy.`
         : `No consta una guardia para esta selección en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}.`);
-      $res.insertAdjacentHTML('beforeend', '<p><a href="https://web.cofrm.com/buscador-de-farmacias/" target="_blank" rel="noopener noreferrer">Consultar al Colegio Oficial de Farmacéuticos</a></p>');
+      $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>`);
       mostrarDirectorioFachadas(m, localidadVista);
       return;
     }
@@ -794,23 +800,15 @@
   });
 
   // Pestaña Favoritos: las farmacias de guardia de hoy de cada municipio guardado
-  // Posición del usuario (se pide una vez) y ordenación de farmacias por cercanía
   let posUsuario = null;
-  function obtenerPosicion(cb) {
-    if (posUsuario || !navigator.geolocation) return cb(posUsuario);
-    navigator.geolocation.getCurrentPosition(
-      p => { posUsuario = { lat: p.coords.latitude, lng: p.coords.longitude }; cb(posUsuario); },
-      () => cb(null),
-      { timeout: 8000, maximumAge: 600000 }
-    );
-  }
   function ordenarPorCercania(lista, pos) {
     if (!pos) return lista;
     return lista.map(f => {
       const c = CENTRO[f.municipio];
-      const lat = f.lat ?? (c ? c[0] : null);
-      const lng = f.lng ?? (c ? c[1] : null);
-      return { ...f, km: lat == null ? null : distancia(pos.lat, pos.lng, lat, lng) };
+      const exacta = Number.isFinite(f.lat) && Number.isFinite(f.lng);
+      const lat = exacta ? f.lat : c?.[0];
+      const lng = exacta ? f.lng : c?.[1];
+      return { ...f, distanciaAproximada: !exacta, km: lat == null ? null : distancia(pos.lat, pos.lng, lat, lng) };
     }).sort((a, b) => {
       if (a.km == null && b.km == null) return 0;
       if (a.km == null) return 1;
@@ -826,19 +824,20 @@
     if (!lista.length) {
       return aviso('Aún no tiene municipios favoritos. Elija uno en «Por municipio» y pulse «Añadir a favoritos».');
     }
-    obtenerPosicion(pos => {
+    {
+      const pos = posUsuario;
       $res.innerHTML = lista.map((m, i) => {
         const items = ordenarPorCercania(deGuardia().filter(f => f.municipio === m), pos);
         // Cada favorito con su color: tono distinto según su posición en la lista
         const tono = (i * 72 + 350) % 360;
         const cab = `<div class="cab-fav" style="--t:${tono}"><h2>${m}</h2></div>`;
         if (!items.length) {
-          return cab + `<p class="aviso"><span>No hay farmacias de guardia hoy en ${m}. Llame al 112 en caso de urgencia.</span></p>`;
+          return cab + `<p class="aviso"><span>No tenemos verificada la guardia de ${m} para hoy. ${enlaceGuardiasOficial}</span></p>`;
         }
         const resto = items.length > 5 ? `<p class="aviso"><span>Hay ${items.length - 5} farmacias más en ${m}: use «Por municipio».</span></p>` : '';
         return cab + items.slice(0, 5).map(f => tarjeta(f, f.km ?? null, false)).join('') + resto;
       }).join('');
-    });
+    }
   }
   $btnFavs.addEventListener('click', mostrarFavoritos);
 
