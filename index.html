@@ -266,6 +266,8 @@
     margin: 0; font-family: Georgia, serif; font-size: 24px; font-weight: 700;
     letter-spacing: .5px; text-shadow: 0 2px 4px rgba(0,0,0,.35);
   }
+  .directorio-municipal[open] + .fichas-fachada { display: none; }
+  .directorio-municipal summary { cursor: pointer; }
   .bloque-titulo {
     margin: 22px 0 10px; font-size: 16px; font-weight: 700;
     color: var(--verde-profundo); text-transform: uppercase; letter-spacing: 1px;
@@ -468,9 +470,13 @@
     return Math.round((lista.indexOf(m) * 137.508) % 360);
   }
 
-  function textoHorario(h) {
-    if (h === '24 h') return '🕐 Abierta 24 horas';
-    if (h === '9-22 h') return '🕘 De 9 a 22 h';
+  function textoHorario(f) {
+    const h = f.horario;
+    // BORM 301, anuncio 6468, agrupación 19: casco urbano (no pedanías).
+    if ((f.municipio === 'Torre-Pacheco' && f.agrupacion === 19 && f.localidad === 'Torre Pacheco') ||
+        /localizad[ao]/i.test(h || '')) return '🕐 Guardia localizada fuera del horario habitual. Llama antes de ir.';
+    if (!h || h === '24 h') return '🕐 Confirma el horario y el acceso antes de ir.';
+    if (h === '9-22 h') return '🕘 Turno indicado: de 9 a 22 h';
     return '🕘 ' + h;
   }
 
@@ -495,7 +501,7 @@
           <div class="ficha-datos">
             <div>
               ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${f.distanciaAproximada ? 'Municipio a aprox. ' : ''}${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
-              ${!esDirectorio && f.horario ? `<span class="chip">${textoHorario(f.horario)}</span>` : ''}
+              ${!esDirectorio ? `<span class="chip">${textoHorario(f)}</span>` : ''}
             </div>
             <h3>${titulares ? (esDirectorio ? 'Farmacia' : 'Farmacia de guardia') : f.nombre}</h3>
             ${titulares ? `<p class="titulares"><strong>Titulares:</strong> ${f.nombre}</p>` : ''}
@@ -576,7 +582,7 @@
 
       const algunaAproximada = cercanas.some(f => f.distanciaAproximada);
       $res.innerHTML = '<h2 class="titulo">' + (algunaAproximada ? 'Farmacias de guardia en la zona' : 'Farmacias de guardia más cercanas') + '</h2>' +
-        cercanas.map((f, i) => tarjeta(f, f.km, !algunaAproximada && i === 0)).join('');
+        cercanas.map((f, i) => tarjeta(f, f.km, !algunaAproximada && i === 0)).join('') + `<p>${enlaceGuardiasOficial}</p>`;
     }, () => { if ($btnCerca.classList.contains('activo')) sinPosicion(); }, { timeout: 10000 });
   }
 
@@ -621,18 +627,19 @@
       </article>`
     }]
   };
-  function fichasConFachada(m, loc) {
+  function fichasConFachada(m, loc, turnos = []) {
+    const ocupadas = new Set(turnos.map(f => f.telefono.replace(/\s/g, '')));
     const coincide = f => !loc || f.localidad === loc;
     const fichas = (directorioFachadas[m] || []).filter(coincide).map(f => f.ficha);
     return fichas.concat(farmacias.filter(f =>
-      f.municipio === m && coincide(f) && fotoDeFarmacia(f).foto
+      f.municipio === m && coincide(f) && !ocupadas.has(f.telefono.replace(/\s/g, '')) && fotoDeFarmacia(f).foto
     ).map(f => tarjeta(f, null, false, true)));
   }
 
-  function mostrarDirectorioFachadas(m, loc) {
-    const fichas = fichasConFachada(m, loc);
+  function mostrarDirectorioFachadas(m, loc, turnos) {
+    const fichas = fichasConFachada(m, loc, turnos);
     if (!fichas.length) return;
-    $res.insertAdjacentHTML('beforeend', `<section aria-label="Fachadas de referencia">
+    $res.insertAdjacentHTML('beforeend', `<section class="fichas-fachada" aria-label="Fachadas de referencia">
       <h3 class="bloque-titulo">Fachadas de referencia</h3>
       <p>Fotos para reconocer la entrada. Consulta arriba las guardias de hoy.</p>
       ${fichas.join('')}
@@ -649,27 +656,16 @@
     if (!sinCambiarVista) mostrarMunicipio();
   }
 
-  // Separa las farmacias de 24 horas del resto (9-22 h u otro horario)
   function pintarLista(lista, titulo) {
-    const h24 = lista.filter(f => f.horario === '24 h');
-    const resto = lista.filter(f => f.horario !== '24 h');
     const LIMITE = 5;
-    const bloque = (titulo2, items, id) => {
-      if (!items.length) return '';
-      const cab = `<h3 class="bloque-titulo">${titulo2}</h3>`;
-      if (items.length <= LIMITE) return cab + items.map(f => tarjeta(f, f.km ?? null, false)).join('');
-      return cab + items.slice(0, LIMITE).map(f => tarjeta(f, f.km ?? null, false)).join('') +
-        `<button class="btn sec" id="${id}">Ver las ${items.length} farmacias</button>`;
-    };
+    const tarjetas = items => items.map(f => tarjeta(f, f.km ?? null, false)).join('');
     $res.innerHTML = (titulo || '') +
-      bloque('Abiertas 24 horas', h24, 'verTodas24') +
-      bloque('Otras farmacias de guardia', resto, 'verTodasDia');
-    const expandir = (id, items) => {
-      const b = $(id);
-      if (b) b.onclick = () => { b.outerHTML = items.map(f => tarjeta(f, f.km ?? null, false)).join(''); };
-    };
-    expandir('verTodas24', h24);
-    expandir('verTodasDia', resto);
+      '<h3 class="bloque-titulo">Farmacias de guardia</h3>' +
+      `<p>${enlaceGuardiasOficial}</p>` +
+      tarjetas(lista.slice(0, LIMITE)) +
+      (lista.length > LIMITE ? `<button class="btn sec" id="verTodosTurnos">Ver las ${lista.length} farmacias de guardia</button>` : '');
+    const boton = $('verTodosTurnos');
+    if (boton) boton.onclick = () => { boton.outerHTML = tarjetas(lista.slice(LIMITE)); };
   }
 
   function cabeceraMunicipio(m, loc) {
@@ -679,14 +675,15 @@
     return `<div class="cab-municipio"><div><h2>${m}</h2>${sub}</div>${pill}</div>`;
   }
 
-  function fichasDirectorio(m, loc) {
-    const locales = farmacias.filter(f => f.municipio === m && (!loc || f.localidad === loc));
+  function fichasDirectorio(m, loc, turnos = []) {
+    const ocupadas = new Set(turnos.map(f => f.telefono.replace(/\s/g, '')));
+    const locales = farmacias.filter(f => f.municipio === m && (!loc || f.localidad === loc) && !ocupadas.has(f.telefono.replace(/\s/g, '')));
     const extra = (directorioFachadas[m] || []).filter(f => !loc || f.localidad === loc);
     return locales.map(f => tarjeta(f, null, false, true)).concat(extra.map(f => f.ficha));
   }
 
-  function listadoDirectorio(m, loc) {
-    const fichas = fichasDirectorio(m, loc);
+  function listadoDirectorio(m, loc, turnos = []) {
+    const fichas = fichasDirectorio(m, loc, turnos);
     if (!fichas.length) return '';
     return `<section aria-label="Farmacias del municipio">
       <h3 class="bloque-titulo">Farmacias del municipio</h3>
@@ -711,7 +708,10 @@
     }
     // Cargar el municipio sin esperar a que el visitante autorice su ubicación.
     pintarLista(ordenarPorCercania(lista, posUsuario), cabeceraMunicipio(m, localidadVista));
-    mostrarDirectorioFachadas(m, localidadVista);
+    const otras = listadoDirectorio(m, localidadVista, lista);
+    if (otras) $res.insertAdjacentHTML('beforeend', `<details class="directorio-municipal">
+      <summary class="btn sec">Ver las demás farmacias del municipio</summary>${otras}</details>`);
+    mostrarDirectorioFachadas(m, localidadVista, lista);
   }
 
   // Cabecera por municipio: motivo generado según la comarca (sin fotos de pago)
@@ -845,7 +845,7 @@
           return cab + `<p class="aviso"><span>No tenemos verificada la guardia de ${m} para hoy. ${enlaceGuardiasOficial}</span></p>`;
         }
         const resto = items.length > 5 ? `<p class="aviso"><span>Hay ${items.length - 5} farmacias más en ${m}: use «Por municipio».</span></p>` : '';
-        return cab + items.slice(0, 5).map(f => tarjeta(f, f.km ?? null, false)).join('') + resto;
+        return cab + items.slice(0, 5).map(f => tarjeta(f, f.km ?? null, false)).join('') + resto + `<p>${enlaceGuardiasOficial}</p>`;
       }).join('');
     }
   }
