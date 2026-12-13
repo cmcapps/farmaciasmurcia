@@ -855,7 +855,7 @@
   $loc.addEventListener('change', mostrarMunicipio);
 
   // Arranque: carga los datos y muestra el favorito o la más cercana
-  fetch('farmacias.json')
+  fetch('farmacias.json?v=20261213-directorio', {cache: 'no-cache'})
     .then(r => r.json())
     .then(datos => {
       farmacias = datos.farmacias;
