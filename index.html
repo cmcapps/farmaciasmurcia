@@ -679,8 +679,21 @@
     return `<div class="cab-municipio"><div><h2>${m}</h2>${sub}</div>${pill}</div>`;
   }
 
-  // Municipios cuyo cuadrante del BORM 2026 no permite completar el año (reglas especiales o sin cuadrante)
-  const SIN_CALENDARIO = ['Santomera', 'Unión (La)', 'Cehegín', 'Torres de Cotillas (Las)', 'Alguazas', 'San Pedro del Pinatar'];
+  function fichasDirectorio(m, loc) {
+    const locales = farmacias.filter(f => f.municipio === m && (!loc || f.localidad === loc));
+    const extra = (directorioFachadas[m] || []).filter(f => !loc || f.localidad === loc);
+    return locales.map(f => tarjeta(f, null, false, true)).concat(extra.map(f => f.ficha));
+  }
+
+  function listadoDirectorio(m, loc) {
+    const fichas = fichasDirectorio(m, loc);
+    if (!fichas.length) return '';
+    return `<section aria-label="Farmacias del municipio">
+      <h3 class="bloque-titulo">Farmacias del municipio</h3>
+      <p>Este listado no confirma que estén abiertas ni de guardia. Llama antes de ir.</p>
+      ${fichas.join('')}
+    </section>`;
+  }
   function mostrarMunicipio() {
     marcarPestana('municipio');
     const m = $mun.value;
@@ -692,11 +705,8 @@
     );
     const localidadVista = $loc.value;
     if (!lista.length) {
-      aviso(SIN_CALENDARIO.includes(m)
-        ? `No tenemos verificada la guardia de ${m} para hoy.`
-        : `No consta una guardia para esta selección en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}.`);
-      $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>`);
-      mostrarDirectorioFachadas(m, localidadVista);
+      aviso(`No tenemos verificada una guardia para hoy en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}.`);
+      $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>` + listadoDirectorio(m, localidadVista));
       return;
     }
     // Cargar el municipio sin esperar a que el visitante autorice su ubicación.
