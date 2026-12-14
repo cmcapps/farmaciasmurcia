@@ -33629,12 +33629,14 @@
     },
     {
       "nombre": "Martinez Garcia,Jose Antonio Y Martinez Caceres, Alicia",
-      "municipio": "Sin asignar",
+      "municipio": "Cartagena",
       "localidad": "Isla Plana",
       "direccion": "Calle Mayor, Nº 52",
       "telefono": "968152281",
       "agrupacion": null,
-      "guardias": [
+      "guardias": [],
+      "horario": "",
+      "guardiasSinVerificar": [
         "2026-01-03",
         "2026-01-04",
         "2026-01-12",
@@ -33688,8 +33690,7 @@
         "2026-12-13",
         "2026-12-21",
         "2026-12-29"
-      ],
-      "horario": "24 h"
+      ]
     },
     {
       "nombre": "Tovar Zapata, Isabel",
@@ -33703,8 +33704,8 @@
     },
     {
       "nombre": "Martinez Beltran, Javier Y Virginia",
-      "municipio": "Sin asignar",
-      "localidad": "Dolores- Torre Pachec",
+      "municipio": "Torre-Pacheco",
+      "localidad": "Dolores de Pacheco",
       "direccion": "Calle Marques De Rozalejo, Nº 31",
       "telefono": "968173287",
       "agrupacion": 19,
@@ -33913,8 +33914,8 @@
     },
     {
       "nombre": "Sola Mendez,Carmen Y Segarra Sola, Isabel Rocio",
-      "municipio": "Sin asignar",
-      "localidad": "El Albujon",
+      "municipio": "Cartagena",
+      "localidad": "El Albujón",
       "direccion": "Avenida Constitucion Española, Nº 57",
       "telefono": "968550056",
       "agrupacion": 19,
@@ -34070,12 +34071,14 @@
     },
     {
       "nombre": "Peñalver Castellon, Jose Daniel",
-      "municipio": "Sin asignar",
-      "localidad": "Roldan",
+      "municipio": "Torre-Pacheco",
+      "localidad": "Roldán",
       "direccion": "Avenida De Balsicas, Nº 19, Bajo, Farmacia",
       "telefono": "968589151",
       "agrupacion": 19,
-      "guardias": [
+      "guardias": [],
+      "horario": "",
+      "guardiasSinVerificar": [
         "2026-01-01",
         "2026-01-30",
         "2026-03-01",
@@ -34089,8 +34092,7 @@
         "2026-10-27",
         "2026-11-26",
         "2026-12-26"
-      ],
-      "horario": "24 h"
+      ]
     },
     {
       "nombre": "Meroño Garcia,Maria Luisa",
@@ -34229,8 +34231,8 @@
     },
     {
       "nombre": "Laorden Nuñez, Emilio",
-      "municipio": "Sin asignar",
-      "localidad": "Roldan",
+      "municipio": "Torre-Pacheco",
+      "localidad": "Roldán",
       "direccion": "Calle Los Rubios, Nº 1, Esquina Calle San Jose",
       "telefono": "968589665",
       "agrupacion": 19,
@@ -46945,7 +46947,8 @@
         "2026-01-28",
         "2026-01-29",
         "2026-01-30",
-        "2026-01-31"
+        "2026-01-31",
+        "2026-12-14"
       ],
       "horario": "Guardia localizada fuera del horario habitual"
     },

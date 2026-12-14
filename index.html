@@ -610,6 +610,7 @@
   const directorioFachadas = {
     'Torre-Pacheco': [{
       localidad: 'Roldán',
+      telefono: '968589665',
       ficha: `<article class="card">
         <div class="ficha-cabecera">
           <div class="ficha-datos">
@@ -677,8 +678,9 @@
 
   function fichasDirectorio(m, loc, turnos = []) {
     const ocupadas = new Set(turnos.map(f => f.telefono.replace(/\s/g, '')));
-    const locales = farmacias.filter(f => f.municipio === m && (!loc || f.localidad === loc) && !ocupadas.has(f.telefono.replace(/\s/g, '')));
-    const extra = (directorioFachadas[m] || []).filter(f => !loc || f.localidad === loc);
+    const extra = (directorioFachadas[m] || []).filter(f => (!loc || f.localidad === loc) && !ocupadas.has(f.telefono));
+    const conFichaPropia = new Set(extra.map(f => f.telefono));
+    const locales = farmacias.filter(f => f.municipio === m && (!loc || f.localidad === loc) && !ocupadas.has(f.telefono.replace(/\s/g, '')) && !conFichaPropia.has(f.telefono.replace(/\s/g, '')));
     return locales.map(f => tarjeta(f, null, false, true)).concat(extra.map(f => f.ficha));
   }
 
@@ -865,7 +867,7 @@
   $loc.addEventListener('change', mostrarMunicipio);
 
   // Arranque: carga los datos y muestra el favorito o la más cercana
-  fetch('farmacias.json?v=20261213-directorio', {cache: 'no-cache'})
+  fetch('farmacias.json?v=20261214-lorqui-directorio', {cache: 'no-cache'})
     .then(r => r.json())
     .then(datos => {
       farmacias = datos.farmacias;
