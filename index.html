@@ -279,7 +279,7 @@
   header.con-foto {
     background-image: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.35)), var(--foto);
     background-size: cover;
-    background-position: center;
+    background-position: center var(--foto-y, 50%);
     transition: background-image .6s ease;
   }
   .credito { display: block; margin-top: 6px; font-size: 14px; opacity: .8; }
@@ -739,6 +739,8 @@
     'Fuente Álamo de Murcia': 'fuente-alamo-ilustracion.webp',
     'Albudeite': 'albudeite-ilustracion.webp',
     'Cehegín': 'cehegin-ilustracion.webp',
+    'Aledo': 'aledo-ilustracion.webp',
+    'Campos del Río': 'campos-del-rio-ilustracion.webp',
     'Torre-Pacheco': 'fondos/torre-pacheco.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -787,6 +789,7 @@
     const svg = FONDO_BASE(m);
     const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
+    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%'})[m] || '50%');
     cabecera.classList.add('con-foto');
     const credito = $('credito');
     credito.textContent = '';
@@ -795,6 +798,8 @@
     }
     const creditoIlustracion = {
       'Albudeite': ['Pedro J Pacheco', 'Iglesia_de_Nuestra_Se%C3%B1ora_de_los_Remedios_Albudeite.jpg', '4.0'],
+      'Aledo': ['Glarrocha', 'Castillo_de_Aledo.jpg', '3.0'],
+      'Campos del Río': ['Pedro J Pacheco', 'Albergue_de_Campos_del_R%C3%ADo.jpg', '4.0'],
       'Cehegín': ['Claudia López Oñate', 'Casco_Antiguo_de_Ceheg%C3%ADn,_Murcia.jpg', '3.0']
     }[m];
     if (creditoIlustracion) {
