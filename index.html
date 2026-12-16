@@ -741,6 +741,8 @@
     'Cehegín': 'cehegin-ilustracion.webp',
     'Aledo': 'aledo-ilustracion.webp',
     'Campos del Río': 'campos-del-rio-ilustracion.webp',
+    'Alguazas': 'alguazas-ilustracion.webp',
+    'Lorquí': 'lorqui-ilustracion.webp',
     'Torre-Pacheco': 'fondos/torre-pacheco.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -789,14 +791,18 @@
     const svg = FONDO_BASE(m);
     const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
-    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%'})[m] || '50%');
+    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%'})[m] || '50%');
     cabecera.classList.add('con-foto');
     const credito = $('credito');
     credito.textContent = '';
     if (m === 'Fuente Álamo de Murcia') {
       credito.innerHTML = 'Ilustración con IA a partir de una foto de <a href="https://commons.wikimedia.org/wiki/File:Ayuntamiento_de_Fuente_%C3%81lamo_de_Murcia.jpg" target="_blank" rel="noopener">Pedro J Pacheco</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>';
     }
+    if (m === 'Alguazas') {
+      credito.innerHTML = 'Ilustración con IA a partir de una <a href="https://commons.wikimedia.org/wiki/File:TORRE_VIEJA.jpg" target="_blank" rel="noopener">foto de ilustrisimo. (dominio público)</a>';
+    }
     const creditoIlustracion = {
+      'Lorquí': ['Pedro J Pacheco', 'Parroquia_de_Santiago_Apostol_de_Lorqui.jpg', '4.0'],
       'Albudeite': ['Pedro J Pacheco', 'Iglesia_de_Nuestra_Se%C3%B1ora_de_los_Remedios_Albudeite.jpg', '4.0'],
       'Aledo': ['Glarrocha', 'Castillo_de_Aledo.jpg', '3.0'],
       'Campos del Río': ['Pedro J Pacheco', 'Albergue_de_Campos_del_R%C3%ADo.jpg', '4.0'],
