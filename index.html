@@ -385,13 +385,14 @@
   const $btnMun = $('btnMunicipio');
   const $btnFavs = $('btnFavs');
 
-  // Fecha de hoy en formato AAAA-MM-DD (hora local)
+  // Las guardias se rigen por la fecha en Murcia, no por el huso del visitante.
   const hoy = new Date();
-  const hoyISO = hoy.getFullYear() + '-' +
-                 String(hoy.getMonth() + 1).padStart(2, '0') + '-' +
-                 String(hoy.getDate()).padStart(2, '0');
-
-  $('fecha').textContent = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const zonaGuardias = 'Europe/Madrid';
+  const fechaGuardia = Object.fromEntries(new Intl.DateTimeFormat('es-ES', {
+    timeZone: zonaGuardias, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(hoy).map(({ type, value }) => [type, value]));
+  const hoyISO = `${fechaGuardia.year}-${fechaGuardia.month}-${fechaGuardia.day}`;
+  $('fecha').textContent = hoy.toLocaleDateString('es-ES', { timeZone: zonaGuardias, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   // Preferencias guardadas en el dispositivo
   function guardarMunicipio(m) { try { localStorage.setItem(CLAVE, m); } catch (e) {} }
@@ -437,9 +438,18 @@
     return 2 * R * Math.asin(Math.sqrt(a));
   }
 
-  // Farmacias que están de guardia hoy
+  // Agrupación 38: rotación semanal del BORM 301/6468, anexo III (pp. 147–148 del PDF).
+  // La ficha pública del COFRM para MU-162-F confirmó servicio el 17/12/2026.
+  // El resto conserva la condición de turno programado, no de confirmación en directo.
+  const turnoValleRicote = [
+    { inicio: '2026-12-17', fin: '2026-12-20', telefono: '968698466' }, // MU-162-F
+    { inicio: '2026-12-21', fin: '2026-12-27', telefono: '968698161' }, // MU-417-F
+    { inicio: '2026-12-28', fin: '2026-12-31', telefono: '968697132' }  // MU-352-F
+  ].find(t => hoyISO >= t.inicio && hoyISO <= t.fin);
   function deGuardia() {
-    return farmacias.filter(f => f.guardias.includes(hoyISO));
+    return farmacias.filter(f => f.agrupacion === 38 && turnoValleRicote
+      ? f.telefono.replace(/\s/g, '') === turnoValleRicote.telefono
+      : f.guardias.includes(hoyISO));
   }
 
   const fachadasTorrePacheco = {
@@ -472,6 +482,7 @@
 
   function textoHorario(f) {
     const h = f.horario;
+    if (f.agrupacion === 38 && turnoValleRicote) return '🕐 Guardia según BORM. Fuera del horario habitual, llama antes de ir.';
     // BORM 301, anuncio 6468, agrupación 19: casco urbano (no pedanías).
     if ((f.municipio === 'Torre-Pacheco' && f.agrupacion === 19 && f.localidad === 'Torre Pacheco') ||
         /localizad[ao]/i.test(h || '')) return '🕐 Guardia localizada fuera del horario habitual. Llama antes de ir.';
@@ -500,7 +511,7 @@
         <div class="ficha-cabecera">
           <div class="ficha-datos">
             <div>
-              ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${f.distanciaAproximada ? 'Municipio a aprox. ' : ''}${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} De guardia hoy</span>`}
+              ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${f.distanciaAproximada ? 'Municipio a aprox. ' : ''}${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} ${f.agrupacion === 38 && turnoValleRicote ? 'Turno programado' : 'De guardia hoy'}</span>`}
               ${!esDirectorio ? `<span class="chip">${textoHorario(f)}</span>` : ''}
             </div>
             <h3>${titulares ? (esDirectorio ? 'Farmacia' : 'Farmacia de guardia') : f.nombre}</h3>
@@ -546,11 +557,11 @@
     'Fuente Álamo de Murcia': [37.7000,-1.1000], 'Jumilla': [38.4783,-1.3233], 'Librilla': [37.8600,-1.2000],
     'Lorca': [37.6711,-1.7017], 'Lorquí': [38.0100,-1.1700], 'Mazarrón': [37.5900,-1.3100],
     'Molina de Segura': [38.0550,-1.2100], 'Moratalla': [38.2100,-2.0700], 'Mula': [38.0333,-1.4833],
-    'Murcia': [37.9922,-1.1307], 'Ojós': [38.1980,-1.4050], 'Pliego': [37.9100,-1.4700],
-    'Puerto Lumbreras': [37.7900,-1.8100], 'Ricote': [38.0300,-1.3500], 'San Javier': [37.8050,-0.8050],
+    'Murcia': [37.9922,-1.1307], 'Ojós': [38.1471,-1.3421], 'Pliego': [37.9100,-1.4700],
+    'Puerto Lumbreras': [37.7900,-1.8100], 'Ricote': [38.1537,-1.3656], 'San Javier': [37.8050,-0.8050],
     'San Pedro del Pinatar': [37.8380,-0.7950], 'Santomera': [37.9800,-1.0700], 'Torre-Pacheco': [37.7400,-0.9550],
-    'Torres de Cotillas (Las)': [38.0000,-1.2600], 'Totana': [37.7600,-1.5000], 'Ulea': [38.0600,-1.2800],
-    'Unión (La)': [37.6300,-0.9650], 'Villanueva del Río Segura': [38.0400,-1.3300], 'Yecla': [38.6100,-1.1100]
+    'Torres de Cotillas (Las)': [38.0000,-1.2600], 'Totana': [37.7600,-1.5000], 'Ulea': [38.1401,-1.3298],
+    'Unión (La)': [37.6300,-0.9650], 'Villanueva del Río Segura': [38.1357,-1.3246], 'Yecla': [38.6100,-1.1100]
   };
 
   const enlaceGuardiasOficial = '<a href="https://guardias.cofrm.com/" target="_blank" rel="noopener noreferrer">Consultar al Colegio Oficial de Farmacéuticos</a>';
@@ -704,6 +715,15 @@
     );
     const localidadVista = $loc.value;
     if (!lista.length) {
+      const enValle = !localidadVista && turnoValleRicote && farmacias.some(f => f.agrupacion === 38 && f.municipio === m);
+      const guardiaZona = enValle && deGuardia().find(f => f.agrupacion === 38);
+      if (guardiaZona) {
+        $res.innerHTML = cabeceraMunicipio(m, '') +
+          '<h3 class="bloque-titulo">Guardia según BORM en el Valle de Ricote</h3>' +
+          `<p>El turno de la zona corresponde a ${guardiaZona.municipio}. ${enlaceGuardiasOficial}</p>` +
+          tarjeta(guardiaZona, null, false) + listadoDirectorio(m, '');
+        return;
+      }
       aviso(`No tenemos verificada una guardia para hoy en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}.`);
       $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>` + listadoDirectorio(m, localidadVista));
       return;
