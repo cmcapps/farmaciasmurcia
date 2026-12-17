@@ -743,6 +743,8 @@
     'Campos del Río': 'campos-del-rio-ilustracion.webp',
     'Alguazas': 'alguazas-ilustracion.webp',
     'Lorquí': 'lorqui-ilustracion.webp',
+    'Ricote': 'ricote-ilustracion.webp',
+    'Ojós': 'ojos-ilustracion.webp',
     'Torre-Pacheco': 'fondos/torre-pacheco.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -791,7 +793,7 @@
     const svg = FONDO_BASE(m);
     const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
-    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%'})[m] || '50%');
+    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%', 'Ricote':'62%', 'Ojós':'39%'})[m] || '50%');
     cabecera.classList.add('con-foto');
     const credito = $('credito');
     credito.textContent = '';
@@ -803,14 +805,17 @@
     }
     const creditoIlustracion = {
       'Lorquí': ['Pedro J Pacheco', 'Parroquia_de_Santiago_Apostol_de_Lorqui.jpg', '4.0'],
+      'Ricote': ['Lopezsuarez', 'Ricote_(Murcia).jpg', '4.0'],
+      'Ojós': ['Jayma', 'Iglesia_de_San_Agust%C3%ADn_de_Oj%C3%B3s.jpg', '3.0', 'es'],
       'Albudeite': ['Pedro J Pacheco', 'Iglesia_de_Nuestra_Se%C3%B1ora_de_los_Remedios_Albudeite.jpg', '4.0'],
       'Aledo': ['Glarrocha', 'Castillo_de_Aledo.jpg', '3.0'],
       'Campos del Río': ['Pedro J Pacheco', 'Albergue_de_Campos_del_R%C3%ADo.jpg', '4.0'],
       'Cehegín': ['Claudia López Oñate', 'Casco_Antiguo_de_Ceheg%C3%ADn,_Murcia.jpg', '3.0']
     }[m];
     if (creditoIlustracion) {
-      const [autor, archivo, licencia] = creditoIlustracion;
-      credito.innerHTML = `Ilustración con IA a partir de una foto de <a href="https://commons.wikimedia.org/wiki/File:${archivo}" target="_blank" rel="noopener">${autor}</a> · Adaptación bajo <a href="https://creativecommons.org/licenses/by-sa/${licencia}/" target="_blank" rel="noopener">CC BY-SA ${licencia}</a>`;
+      const [autor, archivo, licencia, jurisdiccion] = creditoIlustracion;
+      const rutaLicencia = jurisdiccion ? `${licencia}/${jurisdiccion}` : licencia;
+      credito.innerHTML = `Ilustración con IA a partir de una foto de <a href="https://commons.wikimedia.org/wiki/File:${archivo}" target="_blank" rel="noopener">${autor}</a> · Adaptación bajo <a href="https://creativecommons.org/licenses/by-sa/${rutaLicencia}/" target="_blank" rel="noopener">CC BY-SA ${licencia}${jurisdiccion ? " ES" : ""}</a>`;
     }
   }
 
