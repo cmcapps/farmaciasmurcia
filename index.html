@@ -765,6 +765,8 @@
     'Lorquí': 'lorqui-ilustracion.webp',
     'Ricote': 'ricote-ilustracion.webp',
     'Ojós': 'ojos-ilustracion.webp',
+    'Ulea': 'ulea-ilustracion.webp',
+    'Villanueva del Río Segura': 'villanueva-del-rio-segura-ilustracion.webp',
     'Torre-Pacheco': 'fondos/torre-pacheco.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -813,7 +815,7 @@
     const svg = FONDO_BASE(m);
     const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
-    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%', 'Ricote':'62%', 'Ojós':'39%'})[m] || '50%');
+    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%', 'Ricote':'62%', 'Ojós':'39%', 'Ulea':'54%', 'Villanueva del Río Segura':'44%'})[m] || '50%');
     cabecera.classList.add('con-foto');
     const credito = $('credito');
     credito.textContent = '';
@@ -827,6 +829,8 @@
       'Lorquí': ['Pedro J Pacheco', 'Parroquia_de_Santiago_Apostol_de_Lorqui.jpg', '4.0'],
       'Ricote': ['Lopezsuarez', 'Ricote_(Murcia).jpg', '4.0'],
       'Ojós': ['Jayma', 'Iglesia_de_San_Agust%C3%ADn_de_Oj%C3%B3s.jpg', '3.0', 'es'],
+      'Ulea': ['Sebasgs (ajuste de exposición: Lojwe)', 'Ulea.jpg', '4.0'],
+      'Villanueva del Río Segura': ['Raulgonzaaalez', 'Plaza_de_la_Constituci%C3%B3n_(Villanueva_del_Segura).JPG', '4.0'],
       'Albudeite': ['Pedro J Pacheco', 'Iglesia_de_Nuestra_Se%C3%B1ora_de_los_Remedios_Albudeite.jpg', '4.0'],
       'Aledo': ['Glarrocha', 'Castillo_de_Aledo.jpg', '3.0'],
       'Campos del Río': ['Pedro J Pacheco', 'Albergue_de_Campos_del_R%C3%ADo.jpg', '4.0'],
