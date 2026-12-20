@@ -769,6 +769,8 @@
     'Villanueva del Río Segura': 'villanueva-del-rio-segura-ilustracion.webp',
     'Blanca': 'blanca-ilustracion.webp',
     'Archena': 'archena-ilustracion.webp',
+    'Cieza': 'cieza-ilustracion.webp',
+    'Abarán': 'abaran-ilustracion.webp',
     'Torre-Pacheco': 'fondos/torre-pacheco.jpg'
   };
   const semilla = txt => { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -817,7 +819,7 @@
     const svg = FONDO_BASE(m);
     const url = FONDOS[m] ? FONDOS[m] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     cabecera.style.setProperty('--foto', `url("${url}")`);
-    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%', 'Ricote':'62%', 'Ojós':'39%', 'Ulea':'54%', 'Villanueva del Río Segura':'44%', 'Blanca':'52%', 'Archena':'55%'})[m] || '50%');
+    cabecera.style.setProperty('--foto-y', ({'Aledo':'12%', 'Campos del Río':'36%', 'Alguazas':'42%', 'Lorquí':'37%', 'Ricote':'62%', 'Ojós':'39%', 'Ulea':'54%', 'Villanueva del Río Segura':'44%', 'Blanca':'52%', 'Archena':'55%', 'Cieza':'52%', 'Abarán':'49%'})[m] || '50%');
     cabecera.classList.add('con-foto');
     const credito = $('credito');
     credito.textContent = '';
@@ -835,6 +837,8 @@
       'Villanueva del Río Segura': ['Raulgonzaaalez', 'Plaza_de_la_Constituci%C3%B3n_(Villanueva_del_Segura).JPG', '4.0'],
       'Blanca': ['Aliroru', 'Vista_municipio_Blanca_desde_Virgen_Blanca.jpg', '4.0'],
       'Archena': ['Balneario de Archena', 'BALNEARIO_ARCHENA.jpg', '4.0'],
+      'Cieza': ['Gregorico', 'RioSeguraCieza.JPG', '4.0'],
+      'Abarán': ['Pedro Ernesto Marín Torres (Pemtos)', 'R0015611.jpg', '4.0'],
       'Albudeite': ['Pedro J Pacheco', 'Iglesia_de_Nuestra_Se%C3%B1ora_de_los_Remedios_Albudeite.jpg', '4.0'],
       'Aledo': ['Glarrocha', 'Castillo_de_Aledo.jpg', '3.0'],
       'Campos del Río': ['Pedro J Pacheco', 'Albergue_de_Campos_del_R%C3%ADo.jpg', '4.0'],
