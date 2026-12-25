@@ -339,6 +339,7 @@
     </div>
   </section>
 
+  <div id="avisoCalendario" hidden></div>
   <div id="resultados"></div>
 </main>
 
@@ -468,11 +469,25 @@
     return hoyISO >= '2026-01-01' && hoyISO <= '2026-12-31'
       && telefonos24h2026.has(f.telefono.replace(/\s/g, ''));
   }
+  // Agrupación 19, exclusivamente casco urbano. COFRM ficha 171 (25/12/2026):
+  // inicio 09:30; BORM 301/6468, agr. 19: servicio continuo de 24 horas.
+  // El relevo a las 09:30 coincide con los calendarios locales de Torre-Pacheco.
+  function cascoTorrePacheco(f) {
+    return f.municipio === 'Torre-Pacheco' && f.agrupacion === 19 && f.localidad === 'Torre Pacheco';
+  }
+  function relevoTorrePachecoAntes(r = reloj) { return r.minutos < 570; }
+  function fechaTurnoTorrePacheco() {
+    // Solo usar el cuadrante de 2026 dentro de su periodo autorizado.
+    if (!relevoTorrePachecoAntes() || hoyISO <= '2026-01-01' || hoyISO > '2026-12-31') return hoyISO;
+    const anterior = new Date(hoyISO + 'T12:00:00Z');
+    anterior.setUTCDate(anterior.getUTCDate() - 1);
+    return anterior.toISOString().slice(0, 10);
+  }
   function turnoHoy(f) {
     if (permanente24h(f)) return true;
     return f.agrupacion === 38 && turnoValleRicote
       ? f.telefono.replace(/\s/g, '') === turnoValleRicote.telefono
-      : Array.isArray(f.guardias) && f.guardias.includes(hoyISO);
+      : Array.isArray(f.guardias) && f.guardias.includes(cascoTorrePacheco(f) ? fechaTurnoTorrePacheco() : hoyISO);
   }
   function diurnoEnHorario() {
     return reloj.minutos >= 9 * 60 && reloj.minutos < 22 * 60;
@@ -520,8 +535,8 @@
     if (permanente24h(f)) return '🕐 24 horas según BORM';
     if (f.agrupacion === 38 && turnoValleRicote) return '🕐 Guardia según BORM. Fuera del horario habitual, llama antes de ir.';
     // BORM 301, anuncio 6468, agrupación 19: casco urbano (no pedanías).
-    if ((f.municipio === 'Torre-Pacheco' && f.agrupacion === 19 && f.localidad === 'Torre Pacheco') ||
-        /localizad[ao]/i.test(h || '')) return '🕐 Guardia localizada fuera del horario habitual. Llama antes de ir.';
+    if (cascoTorrePacheco(f)) return '🕐 Guardia programada de 9:30 a 9:30. Fuera del horario habitual, llama antes de ir.';
+    if (/localizad[ao]/i.test(h || '')) return '🕐 Guardia localizada fuera del horario habitual. Llama antes de ir.';
     if (!h || h === '24 h') return '🕐 Turno de hoy; confirma horario y acceso antes de ir.';
     if (h === '9-22 h') return '🕘 Turno indicado: de 9 a 22 h';
     return '🕘 ' + h;
@@ -604,6 +619,14 @@
 
   const enlaceGuardiasOficial = '<a href="https://guardias.cofrm.com/" target="_blank" rel="noopener noreferrer">Consultar al Colegio Oficial de Farmacéuticos</a>';
 
+  let ultimoDiaCuadrante = '';
+  function pintarAvisoCalendario() {
+    const aviso = $('avisoCalendario');
+    const fueraDeDatos = !!ultimoDiaCuadrante && hoyISO > ultimoDiaCuadrante;
+    aviso.hidden = !fueraDeDatos;
+    aviso.innerHTML = fueraDeDatos ? `<p class="aviso"><span><strong>La app aún no tiene los turnos de ${hoyISO.slice(0,4)}.</strong> Esto no significa que no haya farmacias abiertas. Consulta las guardias actuales en el <a href="https://guardias.cofrm.com/" target="_blank" rel="noopener noreferrer">buscador oficial del COFRM</a> antes de desplazarte.</span></p>` : '';
+  }
+
   function mostrarCercanas() {
     marcarPestana('cerca');
     // Cada farmacia usa sus coordenadas o, si no las tiene, las de su municipio
@@ -621,7 +644,7 @@
       const { latitude, longitude } = pos.coords;
       if (!$btnCerca.classList.contains('activo')) return;
       posUsuario = { lat: latitude, lng: longitude };
-      const cercanas = ordenarPorCercania(lista, posUsuario)
+      const cercanas = ordenarPorCercania(deGuardia(), posUsuario)
         .filter(f => f.km != null).slice(0, 3);
 
       if (!cercanas.length) return sinPosicion();
@@ -904,12 +927,14 @@
   function refrescarTurnos() {
     const siguiente = relojMurcia();
     const cambio = siguiente.fecha !== hoyISO ||
-      (siguiente.minutos >= 540 && siguiente.minutos < 1320) !== diurnoEnHorario();
+      (siguiente.minutos >= 540 && siguiente.minutos < 1320) !== diurnoEnHorario() ||
+      relevoTorrePachecoAntes(siguiente) !== relevoTorrePachecoAntes();
     reloj = siguiente;
     if (!cambio) return;
     hoyISO = reloj.fecha;
     turnoValleRicote = calendarioValleRicote.find(t => hoyISO >= t.inicio && hoyISO <= t.fin);
     pintarFecha();
+    pintarAvisoCalendario();
     if (!farmacias.length) return;
     if ($btnMun.classList.contains('activo')) mostrarMunicipio();
     else if ($btnFavs.classList.contains('activo')) mostrarFavoritos();
@@ -923,6 +948,8 @@
     .then(r => r.json())
     .then(datos => {
       farmacias = datos.farmacias;
+      ultimoDiaCuadrante = farmacias.reduce((max, f) => (f.guardias || []).reduce((actual, dia) => dia > actual ? dia : actual, max), '');
+      pintarAvisoCalendario();
       $('actualizado').textContent = datos.actualizado;
       rellenarMunicipios();
       if (municipioFavorito()) {
@@ -933,7 +960,8 @@
       }
     })
     .catch(() => {
-      aviso('No se han podido cargar los datos. Recargue la página en unos minutos.');
+      aviso('No se han podido cargar los datos. Consulte las guardias actuales en el buscador oficial.');
+      $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>`);
     });
 </script>
 
