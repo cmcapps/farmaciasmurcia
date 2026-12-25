@@ -266,8 +266,6 @@
     margin: 0; font-family: Georgia, serif; font-size: 24px; font-weight: 700;
     letter-spacing: .5px; text-shadow: 0 2px 4px rgba(0,0,0,.35);
   }
-  .directorio-municipal[open] + .fichas-fachada { display: none; }
-  .directorio-municipal summary { cursor: pointer; }
   .bloque-titulo {
     margin: 22px 0 10px; font-size: 16px; font-weight: 700;
     color: var(--verde-profundo); text-transform: uppercase; letter-spacing: 1px;
@@ -386,13 +384,21 @@
   const $btnFavs = $('btnFavs');
 
   // Las guardias se rigen por la fecha en Murcia, no por el huso del visitante.
-  const hoy = new Date();
   const zonaGuardias = 'Europe/Madrid';
-  const fechaGuardia = Object.fromEntries(new Intl.DateTimeFormat('es-ES', {
-    timeZone: zonaGuardias, year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(hoy).map(({ type, value }) => [type, value]));
-  const hoyISO = `${fechaGuardia.year}-${fechaGuardia.month}-${fechaGuardia.day}`;
-  $('fecha').textContent = hoy.toLocaleDateString('es-ES', { timeZone: zonaGuardias, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function relojMurcia(ahora = new Date()) {
+    const partes = Object.fromEntries(new Intl.DateTimeFormat('es-ES', {
+      timeZone: zonaGuardias, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(ahora).map(({ type, value }) => [type, value]));
+    return { fecha: `${partes.year}-${partes.month}-${partes.day}`,
+      minutos: Number(partes.hour) * 60 + Number(partes.minute) };
+  }
+  let reloj = relojMurcia();
+  let hoyISO = reloj.fecha;
+  function pintarFecha() {
+    $('fecha').textContent = new Date().toLocaleDateString('es-ES', { timeZone: zonaGuardias, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  pintarFecha();
 
   // Preferencias guardadas en el dispositivo
   function guardarMunicipio(m) { try { localStorage.setItem(CLAVE, m); } catch (e) {} }
@@ -441,15 +447,44 @@
   // Agrupación 38: rotación semanal del BORM 301/6468, anexo III (pp. 147–148 del PDF).
   // La ficha pública del COFRM para MU-162-F confirmó servicio el 17/12/2026.
   // El resto conserva la condición de turno programado, no de confirmación en directo.
-  const turnoValleRicote = [
+  const calendarioValleRicote = [
     { inicio: '2026-12-17', fin: '2026-12-20', telefono: '968698466' }, // MU-162-F
     { inicio: '2026-12-21', fin: '2026-12-27', telefono: '968698161' }, // MU-417-F
     { inicio: '2026-12-28', fin: '2026-12-31', telefono: '968697132' }  // MU-352-F
-  ].find(t => hoyISO >= t.inicio && hoyISO <= t.fin);
-  function deGuardia() {
-    return farmacias.filter(f => f.agrupacion === 38 && turnoValleRicote
+  ];
+  let turnoValleRicote = calendarioValleRicote.find(t => hoyISO >= t.inicio && hoyISO <= t.fin);
+  // BORM 301/6468, Anexo III: turnos de urgencia permanentes 24 h en 2026.
+  // Los teléfonos se cotejan con el Anexo II. No se extrapolan a 2027.
+  const telefonos24h2026 = new Set([
+    '968630047', // MU-056-F, Alhama, p. 36818
+    '968211849', '968293522', '968252325', '968280280', '968218699',
+    '968295925', '968134219', '968257209', // Agr. 6, p. 36821
+    '968882236', // MU-522-F, Murcia, p. 36830
+    '968506883', '968501936', '968316242', // Cartagena, p. 36840
+    '968571491', '968179289', // San Javier, p. 36843
+    '968467164' // Lorca, p. 36884 (agr. 23)
+  ]);
+  function permanente24h(f) {
+    return hoyISO >= '2026-01-01' && hoyISO <= '2026-12-31'
+      && telefonos24h2026.has(f.telefono.replace(/\s/g, ''));
+  }
+  function turnoHoy(f) {
+    if (permanente24h(f)) return true;
+    return f.agrupacion === 38 && turnoValleRicote
       ? f.telefono.replace(/\s/g, '') === turnoValleRicote.telefono
-      : f.guardias.includes(hoyISO));
+      : Array.isArray(f.guardias) && f.guardias.includes(hoyISO);
+  }
+  function diurnoEnHorario() {
+    return reloj.minutos >= 9 * 60 && reloj.minutos < 22 * 60;
+  }
+  function deGuardia() {
+    return farmacias.filter(f => turnoHoy(f) &&
+      (permanente24h(f) || f.horario !== '9-22 h' || diurnoEnHorario()));
+  }
+  function prioridadHorario(f) {
+    if (permanente24h(f)) return 0;
+    if (f.horario === '9-22 h') return 1;
+    return 2; // la apertura efectiva de los demás turnos requiere confirmación
   }
 
   const fachadasTorrePacheco = {
@@ -482,11 +517,12 @@
 
   function textoHorario(f) {
     const h = f.horario;
+    if (permanente24h(f)) return '🕐 24 horas según BORM';
     if (f.agrupacion === 38 && turnoValleRicote) return '🕐 Guardia según BORM. Fuera del horario habitual, llama antes de ir.';
     // BORM 301, anuncio 6468, agrupación 19: casco urbano (no pedanías).
     if ((f.municipio === 'Torre-Pacheco' && f.agrupacion === 19 && f.localidad === 'Torre Pacheco') ||
         /localizad[ao]/i.test(h || '')) return '🕐 Guardia localizada fuera del horario habitual. Llama antes de ir.';
-    if (!h || h === '24 h') return '🕐 Confirma el horario y el acceso antes de ir.';
+    if (!h || h === '24 h') return '🕐 Turno de hoy; confirma horario y acceso antes de ir.';
     if (h === '9-22 h') return '🕘 Turno indicado: de 9 a 22 h';
     return '🕘 ' + h;
   }
@@ -495,12 +531,13 @@
     const telefono = f.telefono.replace(/\s/g, '');
     const fotoTorre = f.municipio === 'Torre-Pacheco' ? fachadasTorrePacheco[telefono] : null;
     const fotoITREM = fachadasITREM[f.municipio]?.[telefono];
-    return { foto: fotoTorre ? `https://torrepachecodespierta.es/farmacias/${fotoTorre}.webp` : fotoITREM, fotoITREM };
+    const fotoRoldan = f.municipio === 'Torre-Pacheco' && telefono === '968589665';
+    return { foto: fotoTorre ? `https://torrepachecodespierta.es/farmacias/${fotoTorre}.webp` : fotoITREM || (fotoRoldan ? 'fachada-roldan-laorden.webp' : null), fotoITREM, fotoRoldan };
   }
 
-  function tarjeta(f, km, esCercana, esDirectorio = false) {
+  function tarjeta(f, km, esCercana) {
     const telefono = f.telefono.replace(/\s/g, '');
-    const { foto, fotoITREM } = fotoDeFarmacia(f);
+    const { foto, fotoITREM, fotoRoldan } = fotoDeFarmacia(f);
     // El campo «nombre» trae a veces los titulares, no el nombre comercial
     const titulares = f.nombre.length > 40 || /,|\sY\s/.test(f.nombre);
     const destino = (f.lat != null && f.lng != null)
@@ -511,10 +548,10 @@
         <div class="ficha-cabecera">
           <div class="ficha-datos">
             <div>
-              ${esDirectorio ? '' : km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${f.distanciaAproximada ? 'Municipio a aprox. ' : ''}${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check} ${f.agrupacion === 38 && turnoValleRicote ? 'Turno programado' : 'De guardia hoy'}</span>`}
-              ${!esDirectorio ? `<span class="chip">${textoHorario(f)}</span>` : ''}
+              ${km != null ? `<span class="chip ${esCercana ? 'exito' : ''}">${ICONO.pin} ${f.distanciaAproximada ? 'Municipio a aprox. ' : ''}${km.toFixed(1)} km</span>` : `<span class="chip exito">${ICONO.check}  ${permanente24h(f) ? 'Guardia 24 h' : 'Turno de hoy'}</span>`}
+              <span class="chip">${textoHorario(f)}</span>
             </div>
-            <h3>${titulares ? (esDirectorio ? 'Farmacia' : 'Farmacia de guardia') : f.nombre}</h3>
+            <h3>${titulares ? 'Farmacia de guardia' : f.nombre}</h3>
             ${titulares ? `<p class="titulares"><strong>Titulares:</strong> ${f.nombre}</p>` : ''}
             <p class="direccion">${f.direccion}</p>
             <p>${f.localidad}${f.municipio !== municipioVista ? ' · ' + f.municipio : ''}</p>
@@ -523,7 +560,8 @@
             <img src="${foto}" alt="Fachada de la farmacia" width="144" height="108" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true">
           </a>` : ''}
         </div>
-        ${fotoITREM ? '<p class="titulares">Foto de referencia · <a href="https://datos.gob.es/es/catalogo/a14002961-farmacias" target="_blank" rel="noopener noreferrer">Turismo Región de Murcia (ITREM)</a></p>' : ''}
+        ${fotoITREM ? '<p class="titulares">Foto de la fachada · <a href="https://datos.gob.es/es/catalogo/a14002961-farmacias" target="_blank" rel="noopener noreferrer">Turismo Región de Murcia (ITREM)</a></p>' : ''}
+        ${fotoRoldan ? '<p class="titulares">Foto: <a href="https://commons.wikimedia.org/wiki/File:Building_in_Rold%C3%A1n,_Torre-Pacheco_04.jpg" target="_blank" rel="noopener noreferrer">Ocypo, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · redimensionada y convertida a WebP.</p>' : ''}
         <a class="btn verde" href="tel:${telefono}">${ICONO.telefono} Llamar ${f.telefono}</a>
         <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">${ICONO.mapa} Cómo llegar</a>
       </article>`;
@@ -593,7 +631,7 @@
 
       const algunaAproximada = cercanas.some(f => f.distanciaAproximada);
       $res.innerHTML = '<h2 class="titulo">' + (algunaAproximada ? 'Farmacias de guardia en la zona' : 'Farmacias de guardia más cercanas') + '</h2>' +
-        cercanas.map((f, i) => tarjeta(f, f.km, !algunaAproximada && i === 0)).join('') + `<p>${enlaceGuardiasOficial}</p>`;
+        cercanas.map((f, i) => tarjeta(f, f.km, !algunaAproximada && i === 0)).join('') + `<p>Turnos programados; confirma la apertura y el acceso antes de ir. ${enlaceGuardiasOficial}</p>`;
     }, () => { if ($btnCerca.classList.contains('activo')) sinPosicion(); }, { timeout: 10000 });
   }
 
@@ -617,51 +655,10 @@
     rellenarLocalidades();
   }
 
-  // Directorio visual: estas fichas no forman parte del listado de guardias.
-  const directorioFachadas = {
-    'Torre-Pacheco': [{
-      localidad: 'Roldán',
-      telefono: '968589665',
-      ficha: `<article class="card">
-        <div class="ficha-cabecera">
-          <div class="ficha-datos">
-            <h4>Nueva Farmacia de Roldán</h4>
-            <p class="direccion">Calle Los Rubios, 1, esquina con calle San José</p>
-            <p>Roldán · Horario no confirmado; llama antes de ir.</p>
-          </div>
-          <a class="fachada-lateral" href="fachada-roldan-laorden.webp" target="_blank" rel="noopener" aria-label="Ampliar foto de la fachada de Nueva Farmacia de Roldán">
-            <img src="fachada-roldan-laorden.webp" alt="Fachada de Nueva Farmacia de Roldán" width="144" height="108" loading="lazy" decoding="async">
-          </a>
-        </div>
-        <a class="btn verde" href="tel:968589665">Llamar 968 58 96 65</a>
-        <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&amp;destination=Nueva%20Farmacia%20de%20Rold%C3%A1n%2C%20Calle%20Los%20Rubios%201%2C%20Rold%C3%A1n" target="_blank" rel="noopener">Cómo llegar</a>
-        <p><small>Foto: <a href="https://commons.wikimedia.org/wiki/File:Building_in_Rold%C3%A1n,_Torre-Pacheco_04.jpg" target="_blank" rel="noopener">Ocypo, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · redimensionada y convertida a WebP.</small></p>
-      </article>`
-    }]
-  };
-  function fichasConFachada(m, loc, turnos = []) {
-    const ocupadas = new Set(turnos.map(f => f.telefono.replace(/\s/g, '')));
-    const coincide = f => !loc || f.localidad === loc;
-    const fichas = (directorioFachadas[m] || []).filter(coincide).map(f => f.ficha);
-    return fichas.concat(farmacias.filter(f =>
-      f.municipio === m && coincide(f) && !ocupadas.has(f.telefono.replace(/\s/g, '')) && fotoDeFarmacia(f).foto
-    ).map(f => tarjeta(f, null, false, true)));
-  }
-
-  function mostrarDirectorioFachadas(m, loc, turnos) {
-    const fichas = fichasConFachada(m, loc, turnos);
-    if (!fichas.length) return;
-    $res.insertAdjacentHTML('beforeend', `<section class="fichas-fachada" aria-label="Fachadas de referencia">
-      <h3 class="bloque-titulo">Fachadas de referencia</h3>
-      <p>Fotos para reconocer la entrada. Consulta arriba las guardias de hoy.</p>
-      ${fichas.join('')}
-    </section>`);
-  }
-
   function rellenarLocalidades(sinCambiarVista) {
     const localidades = [...new Set(
       farmacias.filter(f => f.municipio === $mun.value).map(f => f.localidad)
-      .concat((directorioFachadas[$mun.value] || []).map(f => f.localidad))
+
     )].sort((a, b) => a.localeCompare(b, 'es'));
     $loc.innerHTML = '<option value="">Todas las localidades</option>' +
       localidades.map(l => `<option>${l}</option>`).join('');
@@ -672,8 +669,8 @@
     const LIMITE = 5;
     const tarjetas = items => items.map(f => tarjeta(f, f.km ?? null, false)).join('');
     $res.innerHTML = (titulo || '') +
-      '<h3 class="bloque-titulo">Farmacias de guardia</h3>' +
-      `<p>${enlaceGuardiasOficial}</p>` +
+      '<h3 class="bloque-titulo">Guardias de hoy y 24 horas</h3>' +
+       `<p>Turnos programados. Confirma la apertura y el acceso antes de ir. ${enlaceGuardiasOficial}</p>` +
       tarjetas(lista.slice(0, LIMITE)) +
       (lista.length > LIMITE ? `<button class="btn sec" id="verTodosTurnos">Ver las ${lista.length} farmacias de guardia</button>` : '');
     const boton = $('verTodosTurnos');
@@ -687,23 +684,6 @@
     return `<div class="cab-municipio"><div><h2>${m}</h2>${sub}</div>${pill}</div>`;
   }
 
-  function fichasDirectorio(m, loc, turnos = []) {
-    const ocupadas = new Set(turnos.map(f => f.telefono.replace(/\s/g, '')));
-    const extra = (directorioFachadas[m] || []).filter(f => (!loc || f.localidad === loc) && !ocupadas.has(f.telefono));
-    const conFichaPropia = new Set(extra.map(f => f.telefono));
-    const locales = farmacias.filter(f => f.municipio === m && (!loc || f.localidad === loc) && !ocupadas.has(f.telefono.replace(/\s/g, '')) && !conFichaPropia.has(f.telefono.replace(/\s/g, '')));
-    return locales.map(f => tarjeta(f, null, false, true)).concat(extra.map(f => f.ficha));
-  }
-
-  function listadoDirectorio(m, loc, turnos = []) {
-    const fichas = fichasDirectorio(m, loc, turnos);
-    if (!fichas.length) return '';
-    return `<section aria-label="Farmacias del municipio">
-      <h3 class="bloque-titulo">Farmacias del municipio</h3>
-      <p>Este listado no confirma que estén abiertas ni de guardia. Llama antes de ir.</p>
-      ${fichas.join('')}
-    </section>`;
-  }
   function mostrarMunicipio() {
     marcarPestana('municipio');
     const m = $mun.value;
@@ -721,19 +701,26 @@
         $res.innerHTML = cabeceraMunicipio(m, '') +
           '<h3 class="bloque-titulo">Guardia según BORM en el Valle de Ricote</h3>' +
           `<p>El turno de la zona corresponde a ${guardiaZona.municipio}. ${enlaceGuardiasOficial}</p>` +
-          tarjeta(guardiaZona, null, false) + listadoDirectorio(m, '');
+          tarjeta(guardiaZona, null, false);
         return;
       }
-      aviso(`No tenemos verificada una guardia para hoy en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}.`);
-      $res.insertAdjacentHTML('beforeend', `<p>${enlaceGuardiasOficial}</p>` + listadoDirectorio(m, localidadVista));
+      $res.innerHTML = cabeceraMunicipio(m, localidadVista) +
+        `<p class="aviso"><span>No tenemos una guardia disponible verificada para este momento en ${m}${localidadVista ? ' (' + localidadVista + ')' : ''}. Consulta el horario actual: ${enlaceGuardiasOficial}.</span></p>`;
+      // Alternativas exclusivamente del turno vigente, sin dar por abierta una farmacia del directorio.
+      const otrasLocalidades = localidadVista ? deGuardia().filter(f => f.municipio === m) : [];
+      const centro = CENTRO[m];
+      const alternativas = otrasLocalidades.length ? ordenarPorCercania(otrasLocalidades, posUsuario).slice(0, 3)
+        : centro ? ordenarPorCercania(deGuardia().filter(f => f.municipio !== m), {lat: centro[0], lng: centro[1]}).filter(f => f.km != null).slice(0, 3) : [];
+      if (alternativas.length) {
+        $res.insertAdjacentHTML('beforeend', '<h3 class="bloque-titulo">Otras guardias en la zona</h3>' +
+          '<p>Alternativas programadas; confirma el acceso antes de desplazarte.</p>' +
+          alternativas.map(f => tarjeta(f, null, false)).join(''));
+      }
       return;
     }
     // Cargar el municipio sin esperar a que el visitante autorice su ubicación.
     pintarLista(ordenarPorCercania(lista, posUsuario), cabeceraMunicipio(m, localidadVista));
-    const otras = listadoDirectorio(m, localidadVista, lista);
-    if (otras) $res.insertAdjacentHTML('beforeend', `<details class="directorio-municipal">
-      <summary class="btn sec">Ver las demás farmacias del municipio</summary>${otras}</details>`);
-    mostrarDirectorioFachadas(m, localidadVista, lista);
+
   }
 
   // Cabecera por municipio: motivo generado según la comarca (sin fotos de pago)
@@ -872,7 +859,7 @@
   // Pestaña Favoritos: las farmacias de guardia de hoy de cada municipio guardado
   let posUsuario = null;
   function ordenarPorCercania(lista, pos) {
-    if (!pos) return lista;
+    if (!pos) return [...lista].sort((a, b) => prioridadHorario(a) - prioridadHorario(b));
     return lista.map(f => {
       const c = CENTRO[f.municipio];
       const exacta = Number.isFinite(f.lat) && Number.isFinite(f.lng);
@@ -883,7 +870,7 @@
       if (a.km == null && b.km == null) return 0;
       if (a.km == null) return 1;
       if (b.km == null) return -1;
-      return a.km - b.km;
+      return a.km - b.km || prioridadHorario(a) - prioridadHorario(b);
     });
   }
 
@@ -905,7 +892,7 @@
           return cab + `<p class="aviso"><span>No tenemos verificada la guardia de ${m} para hoy. ${enlaceGuardiasOficial}</span></p>`;
         }
         const resto = items.length > 5 ? `<p class="aviso"><span>Hay ${items.length - 5} farmacias más en ${m}: use «Por municipio».</span></p>` : '';
-        return cab + items.slice(0, 5).map(f => tarjeta(f, f.km ?? null, false)).join('') + resto + `<p>${enlaceGuardiasOficial}</p>`;
+        return cab + items.slice(0, 5).map(f => tarjeta(f, f.km ?? null, false)).join('') + resto + `<p>Turnos programados; confirma la apertura y el acceso antes de ir. ${enlaceGuardiasOficial}</p>`;
       }).join('');
     }
   }
@@ -913,6 +900,23 @@
 
   $mun.addEventListener('change', () => rellenarLocalidades());
   $loc.addEventListener('change', mostrarMunicipio);
+
+  function refrescarTurnos() {
+    const siguiente = relojMurcia();
+    const cambio = siguiente.fecha !== hoyISO ||
+      (siguiente.minutos >= 540 && siguiente.minutos < 1320) !== diurnoEnHorario();
+    reloj = siguiente;
+    if (!cambio) return;
+    hoyISO = reloj.fecha;
+    turnoValleRicote = calendarioValleRicote.find(t => hoyISO >= t.inicio && hoyISO <= t.fin);
+    pintarFecha();
+    if (!farmacias.length) return;
+    if ($btnMun.classList.contains('activo')) mostrarMunicipio();
+    else if ($btnFavs.classList.contains('activo')) mostrarFavoritos();
+    else mostrarCercanas();
+  }
+  setInterval(refrescarTurnos, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarTurnos(); });
 
   // Arranque: carga los datos y muestra el favorito o la más cercana
   fetch('farmacias.json?v=20261214-lorqui-directorio', {cache: 'no-cache'})
